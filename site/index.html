@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Trava: bancada de renda variável</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Monta operações estruturadas com ações da B3, testa no histórico e prepara a conversa com o cliente.">
+<link rel="canonical" href="https://gabrielricardo1.github.io/trava/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Trava: bancada de renda variável">
+<meta property="og:description" content="Sete operações estruturadas com ações da B3: perda máxima, teste histórico desde 2015 e casos sobre adequação ao perfil.">
+<meta property="og:url" content="https://gabrielricardo1.github.io/trava/">
+<meta property="og:image" content="https://gabrielricardo1.github.io/og/trava.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#12302d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2312161e'/%3E%3Cpath d='M7 21h6l6-10h6' fill='none' stroke='%23d4b06a' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preload" href="fontes/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="largura">
+    <a class="marca" href="https://gabrielricardo1.github.io/projetos/trava/" title="Ver o projeto no portfólio"><span class="mono-gr" aria-hidden="true">G<i>R</i></span><span class="sr">Portfólio de Gabriel Couto Ricardo</span></a>
+    <a class="nome" href="#montar">Trava</a>
+    <nav aria-label="Seções"><a href="#montar">Montar</a><a href="#estudo">Estudo</a><a href="#treino">Casos</a><a href="#metodo">Método</a></nav>
+  </div>
+</header>
+
+<main id="conteudo">
+<section id="v-montar">
+  <div class="palco"><div class="largura"><div class="fala-cliente">
+    <h1>Quanto dá para perder nesta operação?</h1>
+    <form id="pedido" class="frase">
+      Cliente <select id="perfil" aria-label="Perfil"><option value="conservador">conservador</option><option value="moderado">moderado</option><option value="arrojado">arrojado</option></select>,
+      com <span class="nq">R$ <input id="patrimonio" aria-label="Patrimônio em reais" inputmode="numeric" size="9"></span> de patrimônio,
+      <span id="verbo">tem</span> <span class="nq">R$ <input id="valor" aria-label="Valor da operação em reais" inputmode="numeric" size="8"></span>
+      <span id="prep">em</span> <select id="ativo" aria-label="Ativo"></select>
+      e quer <select id="objetivo" aria-label="Objetivo"></select>
+      <span class="nq">por <select id="prazo" aria-label="Prazo"><option value="21">1 mês</option><option value="63">3 meses</option><option value="126">6 meses</option></select>.</span>
+    </form>
+    <div id="pior" class="pior" aria-live="polite"></div></div>
+    <div id="cena"><p class="espera">Carregando preços…</p></div>
+  </div></div>
+  <div id="mesa" aria-live="polite"></div>
+</section>
+
+<section id="v-estudo" hidden></section>
+<section id="v-treino" hidden></section>
+
+<section id="v-metodo" hidden>
+  <div class="largura abre">
+    <h1>Método e limites</h1>
+  </div>
+  <div class="largura metodo">
+    <h2>De onde vêm os números</h2>
+    <div><p>Os preços são os fechamentos da B3 ajustados por proventos, de 2014 a 30/11/2026, tratados e conciliados no <a href="https://gabrielricardo1.github.io/projetos/lastro/">Lastro</a>. O juro é o CDI dos 21 pregões anteriores, anualizado. São 79 ações líquidas e dois ETFs.</p></div>
+
+    <h2>O prêmio das opções é de modelo</h2>
+    <div><p>Cada prêmio sai de Black-Scholes. A B3 publica os prêmios negociados no COTAHIST, e conferir o modelo contra eles é o próximo passo do projeto. Quatro escolhas pesam no resultado:</p>
+    <ul>
+      <li><strong>Volatilidade.</strong> Média da realizada em 3 e em 12 meses, mais 10%. O mercado costuma cobrar acima da realizada, mas esse adicional varia. O Estudo mostra como a conclusão muda com ele.</li>
+      <li><strong>Sorriso.</strong> Puts fora do dinheiro ficam mais caras e calls, mais baratas: 0,6 de vol relativa por unidade de ln(S/K).</li>
+      <li><strong>Custo.</strong> Cada perna paga 4% do prêmio, como metade da diferença entre compra e venda. Corretagem, emolumentos e imposto ficam de fora.</li>
+      <li><strong>Dividendos.</strong> Na B3 o strike é ajustado pelo provento em dinheiro. Por isso o teste usa o retorno total da ação e o modelo não desconta dividendos. A tributação do JCP não entra.</li>
+    </ul></div>
+
+    <h2>A vol de hoje deixa o 26/10 de fora</h2>
+    <div><p>Um único pregão, o de 26/10/2026, levaria a vol de BBAS3 de 43% para 68%. O mercado não projeta um choque desses para cada trimestre à frente. Na tela Montar, ele sai da conta por padrão e volta com um toque. No Estudo, a vol é sempre a que se conhecia no dia, sem retirar nada.</p></div>
+
+    <h2>O que o teste histórico não vê</h2>
+    <div><ul>
+      <li>As ações foram escolhidas por serem líquidas hoje. As que quebraram ou saíram da bolsa não estão aqui, e isso favorece a ação e a venda de put.</li>
+      <li>As janelas se sobrepõem nos prazos de 3 e 6 meses, e as ações caem juntas. Por isso os intervalos sorteiam trimestres inteiros (semestres, no prazo de 6 meses), com todas as ações dentro. No prazo de 3 meses são 46 blocos, não 9.863 observações.</li>
+      <li>Muitas ações não têm opções líquidas. A tela avisa quando o papel gira menos de R$ 100 milhões por dia. Na prática, o strike é o da grade listada e o preço é o do book.</li>
+      <li>Tudo vai até o vencimento, sem recompra, rolagem nem exercício antecipado.</li>
+    </ul></div>
+
+    <h2>Adequação ao perfil</h2>
+    <div><p>As regras da tela são um exemplo didático, não a política de uma instituição. Na prática vale a política de suitability da corretora, dentro das normas da CVM.</p></div>
+
+    <h2>Como o cálculo é conferido</h2>
+    <div><p>O motor existe em Python, para o estudo, e em JavaScript, para a tela. Um teste automático compara os dois em 630 combinações e no histórico de três ativos. Outros conferem um exemplo do livro do Hull, a paridade put-call, o custo zero do collar e que a volatilidade não usa dado do futuro.</p></div>
+  </div>
+</section>
+</main>
+
+<footer class="rodape noite">
+  <div class="largura">
+    <p>Gabriel Couto Ricardo · Balneário Camboriú, SC</p>
+    <p>Projeto de estudo. Clientes e casos fictícios. Nada aqui é recomendação de investimento.</p>
+    <p><a href="https://gabrielricardo1.github.io/">Portfólio</a> <a href="https://www.linkedin.com/in/gabrielcoutoricardo/">LinkedIn</a> <a id="codigo" href="https://github.com/GabrielRicardo1/trava" hidden>Código</a></p>
+  </div>
+</footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
