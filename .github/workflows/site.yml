@@ -20,7 +20,7 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check . && ruff format --check .
       - run: pytest -q
-      - run: python tests/gerar_paridade.py && node --test tests/paridade.test.mjs
+      - run: python tests/gerar_paridade.py && node --test tests/paridade.test.mjs tests/i18n.test.mjs
   publicar:
     if: github.ref == 'refs/heads/main'
     needs: testes

@@ -2,12 +2,14 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Trava: bancada de renda variável</title>
+<title data-i18n="meta.titulo">Trava: bancada de renda variável</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{if(localStorage.getItem("lang")==="en"){document.documentElement.lang="en";document.documentElement.classList.add("i18n-pendente");setTimeout(function(){document.documentElement.classList.remove("i18n-pendente")},3000)}}catch(e){}</script>
 <meta name="description" content="Monta operações estruturadas com ações da B3, testa no histórico e prepara a conversa com o cliente.">
 <link rel="canonical" href="https://gabrielricardo1.github.io/trava/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="Trava: bancada de renda variável">
 <meta property="og:description" content="Sete operações estruturadas com ações da B3: perda máxima, teste histórico desde 2015 e casos sobre adequação ao perfil.">
 <meta property="og:url" content="https://gabrielricardo1.github.io/trava/">
@@ -19,29 +21,30 @@
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<a class="pular" href="#conteudo" data-i18n="topo.pular">Pular para o conteúdo</a>
 <header class="topo">
   <div class="largura">
-    <a class="marca" href="https://gabrielricardo1.github.io/projetos/trava/" title="Ver o projeto no portfólio"><span class="mono-gr" aria-hidden="true">G<i>R</i></span><span class="sr">Portfólio de Gabriel Couto Ricardo</span></a>
+    <a class="marca" href="https://gabrielricardo1.github.io/projetos/trava/" title="Ver o projeto no portfólio" data-i18n-attr="title:topo.marcaTitulo"><span class="mono-gr" aria-hidden="true">G<i>R</i></span><span class="sr" data-i18n="topo.marcaSr">Portfólio de Gabriel Couto Ricardo</span></a>
     <a class="nome" href="#montar">Trava</a>
-    <nav aria-label="Seções"><a href="#montar">Montar</a><a href="#estudo">Estudo</a><a href="#treino">Casos</a><a href="#metodo">Método</a></nav>
+    <nav aria-label="Seções" data-i18n-attr="aria-label:topo.secoes"><a href="#montar" data-i18n="topo.montar">Montar</a><a href="#estudo" data-i18n="topo.estudo">Estudo</a><a href="#treino" data-i18n="topo.treino">Casos</a><a href="#metodo" data-i18n="topo.metodo">Método</a></nav>
+    <div class="idioma" role="group" aria-label="Idioma" data-i18n-attr="aria-label:topo.idioma"><button type="button" lang="pt-BR" data-lang="pt-BR" aria-label="Português (Brasil)" aria-pressed="true">PT-BR</button><span aria-hidden="true">|</span><button type="button" lang="en" data-lang="en" aria-label="English" aria-pressed="false">EN</button></div>
   </div>
 </header>
 
 <main id="conteudo">
 <section id="v-montar">
   <div class="palco"><div class="largura"><div class="fala-cliente">
-    <h1>Quanto dá para perder nesta operação?</h1>
+    <h1 data-i18n="frase.titulo">Quanto dá para perder nesta operação?</h1>
     <form id="pedido" class="frase">
-      Cliente <select id="perfil" aria-label="Perfil"><option value="conservador">conservador</option><option value="moderado">moderado</option><option value="arrojado">arrojado</option></select>,
-      com <span class="nq">R$ <input id="patrimonio" aria-label="Patrimônio em reais" inputmode="numeric" size="9"></span> de patrimônio,
-      <span id="verbo">tem</span> <span class="nq">R$ <input id="valor" aria-label="Valor da operação em reais" inputmode="numeric" size="8"></span>
-      <span id="prep">em</span> <select id="ativo" aria-label="Ativo"></select>
-      e quer <select id="objetivo" aria-label="Objetivo"></select>
-      <span class="nq">por <select id="prazo" aria-label="Prazo"><option value="21">1 mês</option><option value="63">3 meses</option><option value="126">6 meses</option></select>.</span>
+      <span data-i18n="frase.cliente">Cliente</span> <select id="perfil" aria-label="Perfil" data-i18n-attr="aria-label:frase.rotuloPerfil"><option value="conservador" data-i18n="perfis.conservador">conservador</option><option value="moderado" data-i18n="perfis.moderado">moderado</option><option value="arrojado" data-i18n="perfis.arrojado">arrojado</option></select><span data-i18n="frase.com">, com</span>
+      <span class="nq">R$ <input id="patrimonio" aria-label="Patrimônio em reais" data-i18n-attr="aria-label:frase.rotuloPatrimonio" inputmode="numeric" size="9"></span> <span data-i18n="frase.patrimonio">de patrimônio,</span>
+      <span id="verbo" data-i18n="frase.tem">tem</span> <span class="nq">R$ <input id="valor" aria-label="Valor da operação em reais" data-i18n-attr="aria-label:frase.rotuloValor" inputmode="numeric" size="8"></span>
+      <span id="prep" data-i18n="frase.em">em</span> <select id="ativo" aria-label="Ativo" data-i18n-attr="aria-label:frase.rotuloAtivo"></select>
+      <span data-i18n="frase.quer">e quer</span> <select id="objetivo" aria-label="Objetivo" data-i18n-attr="aria-label:frase.rotuloObjetivo"></select>
+      <span class="nq"><span data-i18n="frase.por">por</span> <select id="prazo" aria-label="Prazo" data-i18n-attr="aria-label:frase.rotuloPrazo"><option value="21" data-i18n="prazos.21">1 mês</option><option value="63" data-i18n="prazos.63">3 meses</option><option value="126" data-i18n="prazos.126">6 meses</option></select>.</span>
     </form>
     <div id="pior" class="pior" aria-live="polite"></div></div>
-    <div id="cena"><p class="espera">Carregando preços…</p></div>
+    <div id="cena"><p class="espera" data-i18n="montar.carregando">Carregando preços…</p></div>
   </div></div>
   <div id="mesa" aria-live="polite"></div>
 </section>
@@ -51,14 +54,14 @@
 
 <section id="v-metodo" hidden>
   <div class="largura abre">
-    <h1>Método e limites</h1>
+    <h1 data-i18n="metodo.titulo">Método e limites</h1>
   </div>
   <div class="largura metodo">
-    <h2>De onde vêm os números</h2>
-    <div><p>Os preços são os fechamentos da B3 ajustados por proventos, de 2014 a 30/11/2026, tratados e conciliados no <a href="https://gabrielricardo1.github.io/projetos/lastro/">Lastro</a>. O juro é o CDI dos 21 pregões anteriores, anualizado. São 79 ações líquidas e dois ETFs.</p></div>
+    <h2 data-i18n="metodo.origemTitulo">De onde vêm os números</h2>
+    <div data-i18n-html="metodo.origem"><p>Os preços são os fechamentos da B3 ajustados por proventos, de 2014 a 30/11/2026, tratados e conciliados no <a href="https://gabrielricardo1.github.io/projetos/lastro/">Lastro</a>. O juro é o CDI dos 21 pregões anteriores, anualizado. São 79 ações líquidas e dois ETFs.</p></div>
 
-    <h2>O prêmio das opções é de modelo, calibrado pelo mercado</h2>
-    <div><p>Cada prêmio sai de Black-Scholes, com a vol calibrada pelos prêmios negociados que a B3 publica no COTAHIST. A comparação está na tela Estudo. Quatro escolhas pesam no resultado:</p>
+    <h2 data-i18n="metodo.premioTitulo">O prêmio das opções é de modelo, calibrado pelo mercado</h2>
+    <div data-i18n-html="metodo.premio"><p>Cada prêmio sai de Black-Scholes, com a vol calibrada pelos prêmios negociados que a B3 publica no COTAHIST. A comparação está na tela Estudo. Quatro escolhas pesam no resultado:</p>
     <ul>
       <li><strong>Volatilidade.</strong> Média da realizada em 3 e em 12 meses, sem adicional. Em 1,14 milhão de opções negociadas de 2015 a 2026, a implícita no dinheiro ficou entre 2,5% abaixo e 0,5% acima dessa média, conforme o prazo, e mudou bastante de um ano para outro. A primeira versão do site supunha 10% acima. O Estudo mostra como a conclusão muda com esse adicional.</li>
       <li><strong>Sorriso.</strong> Puts fora do dinheiro ficam mais caras e calls, mais baratas: 0,6 de vol relativa por unidade de ln(S/K). No mercado, o lado das puts é mais inclinado que isso.</li>
@@ -66,22 +69,22 @@
       <li><strong>Dividendos.</strong> Na B3 o strike é ajustado pelo provento em dinheiro. Por isso o teste usa o retorno total da ação e o modelo não desconta dividendos. A tributação do JCP não entra.</li>
     </ul></div>
 
-    <h2>A vol de hoje deixa o 26/10 de fora</h2>
-    <div><p>Um único pregão, o de 26/10/2026, levaria a vol de BBAS3 de 43% para 68%. O mercado não projeta um choque desses para cada trimestre à frente. Na tela Montar, ele sai da conta por padrão e volta com um toque. No Estudo, a vol é sempre a que se conhecia no dia, sem retirar nada.</p></div>
+    <h2 data-i18n="metodo.volTitulo">A vol de hoje deixa o 26/10 de fora</h2>
+    <div data-i18n-html="metodo.vol"><p>Um único pregão, o de 26/10/2026, levaria a vol de BBAS3 de 43% para 68%. O mercado não projeta um choque desses para cada trimestre à frente. Na tela Montar, ele sai da conta por padrão e volta com um toque. No Estudo, a vol é sempre a que se conhecia no dia, sem retirar nada.</p></div>
 
-    <h2>O que o teste histórico não vê</h2>
-    <div><ul>
+    <h2 data-i18n="metodo.testeTitulo">O que o teste histórico não vê</h2>
+    <div data-i18n-html="metodo.teste"><ul>
       <li>As ações foram escolhidas por serem líquidas hoje. As que quebraram ou saíram da bolsa não estão aqui, e isso favorece a ação e a venda de put.</li>
       <li>As janelas se sobrepõem nos prazos de 3 e 6 meses, e as ações caem juntas. Por isso os intervalos sorteiam trimestres inteiros (semestres, no prazo de 6 meses), com todas as ações dentro. No prazo de 3 meses são 46 blocos, não 9.863 observações.</li>
       <li>Muitas ações não têm opções líquidas. A tela avisa quando o papel gira menos de R$ 100 milhões por dia. Na prática, o strike é o da grade listada e o preço é o do book.</li>
       <li>Tudo vai até o vencimento, sem recompra, rolagem nem exercício antecipado.</li>
     </ul></div>
 
-    <h2>Adequação ao perfil</h2>
-    <div><p>As regras da tela são um exemplo didático, não a política de uma instituição. Na prática vale a política de suitability da corretora, dentro das normas da CVM.</p></div>
+    <h2 data-i18n="metodo.adequacaoTitulo">Adequação ao perfil</h2>
+    <div data-i18n-html="metodo.adequacao"><p>As regras da tela são um exemplo didático, não a política de uma instituição. Na prática vale a política de suitability da corretora, dentro das normas da CVM.</p></div>
 
-    <h2>Como o cálculo é conferido</h2>
-    <div><p>O motor existe em Python, para o estudo, e em JavaScript, para a tela. Um teste automático compara os dois em 630 combinações e no histórico de três ativos. Outros conferem um exemplo do livro do Hull, a paridade put-call, o custo zero do collar e que a volatilidade não usa dado do futuro.</p></div>
+    <h2 data-i18n="metodo.conferenciaTitulo">Como o cálculo é conferido</h2>
+    <div data-i18n-html="metodo.conferencia"><p>O motor existe em Python, para o estudo, e em JavaScript, para a tela. Um teste automático compara os dois em 630 combinações e no histórico de três ativos. Outros conferem um exemplo do livro do Hull, a paridade put-call, o custo zero do collar e que a volatilidade não usa dado do futuro.</p></div>
   </div>
 </section>
 </main>
@@ -89,8 +92,8 @@
 <footer class="rodape noite">
   <div class="largura">
     <p>Gabriel Couto Ricardo · Balneário Camboriú, SC</p>
-    <p>Projeto de estudo. Clientes e casos fictícios. Nada aqui é recomendação de investimento.</p>
-    <p><a href="https://gabrielricardo1.github.io/">Portfólio</a> <a href="https://www.linkedin.com/in/gabrielcoutoricardo/">LinkedIn</a> <a id="codigo" href="https://github.com/GabrielRicardo1/trava" hidden>Código</a></p>
+    <p data-i18n="rodape.aviso">Projeto de estudo. Clientes e casos fictícios. Nada aqui é recomendação de investimento.</p>
+    <p><a href="https://gabrielricardo1.github.io/" data-i18n="rodape.portfolio">Portfólio</a> <a href="https://www.linkedin.com/in/gabrielcoutoricardo/">LinkedIn</a> <a id="codigo" href="https://github.com/GabrielRicardo1/trava" hidden data-i18n="rodape.codigo">Código</a></p>
   </div>
 </footer>
 <script type="module" src="js/app.js"></script>
