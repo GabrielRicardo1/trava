@@ -1,7 +1,7 @@
 """Teste histórico: monta cada estrutura uma vez por mês e leva até o vencimento.
 
 Só usa o que se sabia no dia: a vol vem dos retornos até a montagem e o juro é o CDI
-vigente. O prêmio é de modelo: os prêmios negociados do COTAHIST ainda não entram.
+vigente. O prêmio é de modelo, com a vol calibrada pelos prêmios negociados do COTAHIST.
 """
 
 import numpy as np
@@ -11,7 +11,9 @@ from .precos import PREGOES_ANO
 
 PASSO = 21
 JANELA_LONGA, JANELA_CURTA = 252, 63
-PREMIO_VOL = 0.10  # vol implícita acima da realizada
+# adicional da vol implícita sobre a realizada. Calibrado no COTAHIST (trava.premios): de 2015 a 2026,
+# a implícita no dinheiro ficou entre 2,5% abaixo e 0,5% acima da realizada, conforme o prazo
+PREMIO_VOL = 0.0
 
 
 def vol_realizada(precos, i, sem=None):

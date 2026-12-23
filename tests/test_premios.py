@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from trava.historico import vol_realizada
+from trava.historico import PREMIO_VOL, vol_realizada
 from trava.precos import preco, vol_strike
 from trava.premios import comparar, implicita, ler, resumir
 
@@ -56,10 +56,10 @@ def test_modelo_igual_ao_mercado_da_erro_zero():
         d = datas[i].replace("-", "")
         s0 = precos[i]
         vista[d, ISIN] = ("PETR4", s0)
-        p = preco("call", 1.0, vol_realizada(precos, i) * 1.10, 0.13, 50) * s0
+        p = preco("call", 1.0, vol_realizada(precos, i) * (1 + PREMIO_VOL), 0.13, 50) * s0
         opcoes.append((d, ISIN, "call", s0, datas[i + 50].replace("-", ""), p))
     x = comparar(vista, opcoes, {"PETR4": (0, precos)}, juros, posicao)
     r = resumir(x)
     assert r["n"] == 80
-    assert r["premio_vol"]["3 meses"] == pytest.approx(0.10, abs=1e-3)
+    assert r["premio_vol"]["3 meses"] == pytest.approx(PREMIO_VOL, abs=1e-3)
     assert r["erro_absoluto"] == pytest.approx(0, abs=1e-6)

@@ -23,11 +23,11 @@ Estruturas: venda coberta, put protetora, collar, fence, trava de alta, venda de
 
 Uma montagem por mês em 79 ações, de 2015 a 2026, no prazo de 3 meses (9.863 montagens):
 
-- **Venda coberta ganha com frequência, mas não rende mais.** Bateu a ação em 68% das vezes e rendeu 4,0%, contra 4,9% da ação. A diferença cabe no acaso (intervalo de 95%: -2,3 a +0,4 p.p.). No modelo, as médias empatam com a vol implícita 22% acima da realizada.
-- **Collar é seguro, não investimento.** Quando a ação caiu mais de 10%, perdeu 5% em vez de 21%. Na média rendeu 2,1%, contra 2,4% do CDI, sem diferença estatística (-1,1 a +0,4 p.p.).
-- **Fence não é proteção completa.** No choque de 26/10/2026, o pior fence perdeu 32%. O pior collar, 5%.
+- A venda coberta ganha da ação com frequência e rende menos. Bateu a ação em 67% das vezes, mas rendeu 3,3% na média, contra 4,9% da ação. A diferença de -1,6 p.p. não se explica pelo acaso: o intervalo de 95% vai de -3,0 a -0,3 p.p. As médias só empatariam com a vol implícita 22% acima da realizada.
+- O collar funciona como seguro. Quando a ação caiu mais de 10%, ele perdeu 5% em vez de 21%. Na média rendeu 2,2%, contra 2,4% do CDI, sem diferença estatística (-1,0 a +0,4 p.p.).
+- O fence protege só até 85% do preço. No choque de 26/10/2026, o pior fence perdeu 32%. O pior collar, 5%.
 
-Os intervalos vêm de bootstrap por blocos de trimestre, porque as janelas se sobrepõem e as ações caem juntas. Os prêmios são de modelo, não de mercado. As suposições e os vieses estão na tela Método. O módulo `trava.premios` confere o modelo contra os prêmios negociados no COTAHIST da B3.
+Os intervalos vêm de bootstrap por blocos de trimestre, porque as janelas se sobrepõem e as ações caem juntas. Os prêmios saem de Black-Scholes, com a vol calibrada pelos prêmios negociados: em 1,14 milhão de opções do COTAHIST da B3, de 2015 a 2026, a vol implícita no dinheiro ficou entre 2,5% abaixo e 0,5% acima da realizada, conforme o prazo. A primeira versão supunha 10% acima, e com ela a diferença da venda coberta cabia no acaso. O módulo `trava.premios` refaz essa conferência, e as suposições e os vieses estão na tela Método.
 
 ## Como funciona
 

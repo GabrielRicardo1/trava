@@ -57,11 +57,11 @@
     <h2>De onde vêm os números</h2>
     <div><p>Os preços são os fechamentos da B3 ajustados por proventos, de 2014 a 30/11/2026, tratados e conciliados no <a href="https://gabrielricardo1.github.io/projetos/lastro/">Lastro</a>. O juro é o CDI dos 21 pregões anteriores, anualizado. São 79 ações líquidas e dois ETFs.</p></div>
 
-    <h2>O prêmio das opções é de modelo</h2>
-    <div><p>Cada prêmio sai de Black-Scholes. A B3 publica os prêmios negociados no COTAHIST, e conferir o modelo contra eles é o próximo passo do projeto. Quatro escolhas pesam no resultado:</p>
+    <h2>O prêmio das opções é de modelo, calibrado pelo mercado</h2>
+    <div><p>Cada prêmio sai de Black-Scholes, com a vol calibrada pelos prêmios negociados que a B3 publica no COTAHIST. A comparação está na tela Estudo. Quatro escolhas pesam no resultado:</p>
     <ul>
-      <li><strong>Volatilidade.</strong> Média da realizada em 3 e em 12 meses, mais 10%. O mercado costuma cobrar acima da realizada, mas esse adicional varia. O Estudo mostra como a conclusão muda com ele.</li>
-      <li><strong>Sorriso.</strong> Puts fora do dinheiro ficam mais caras e calls, mais baratas: 0,6 de vol relativa por unidade de ln(S/K).</li>
+      <li><strong>Volatilidade.</strong> Média da realizada em 3 e em 12 meses, sem adicional. Em 1,14 milhão de opções negociadas de 2015 a 2026, a implícita no dinheiro ficou entre 2,5% abaixo e 0,5% acima dessa média, conforme o prazo, e mudou bastante de um ano para outro. A primeira versão do site supunha 10% acima. O Estudo mostra como a conclusão muda com esse adicional.</li>
+      <li><strong>Sorriso.</strong> Puts fora do dinheiro ficam mais caras e calls, mais baratas: 0,6 de vol relativa por unidade de ln(S/K). No mercado, o lado das puts é mais inclinado que isso.</li>
       <li><strong>Custo.</strong> Cada perna paga 4% do prêmio, como metade da diferença entre compra e venda. Corretagem, emolumentos e imposto ficam de fora.</li>
       <li><strong>Dividendos.</strong> Na B3 o strike é ajustado pelo provento em dinheiro. Por isso o teste usa o retorno total da ação e o modelo não desconta dividendos. A tributação do JCP não entra.</li>
     </ul></div>

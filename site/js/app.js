@@ -247,7 +247,7 @@ function contraMercado(p) {
   if (v == null || !linhas.length) return '';
   const max = Math.max(1.3, ...linhas.map(([, x]) => x)) * 1.1;
   return `<div class="largura sec duas meio"><div><h2>Prêmio do modelo contra o negociado</h2>
-    <p style="margin-top:18px">Em ${num(premios.n)} opções negociadas de ${premios.anos.join(' a ')}, a vol implícita no dinheiro ficou ${pct(Math.abs(v), 0)} ${v < 0 ? 'abaixo' : 'acima'} da realizada, na mediana deste prazo. O modelo do site usa 10%, e a venda coberta precisa de ${pct(p.empate_venda_coberta, 0)} para empatar com a ação.</p>
+    <p style="margin-top:18px">Em ${num(premios.n)} opções negociadas de ${premios.anos.join(' a ')}, a vol implícita no dinheiro ficou ${pct(Math.abs(v), 0)} ${v < 0 ? 'abaixo' : 'acima'} da realizada, na mediana deste prazo. O modelo do site usa ${PREMIO_VOL ? sinal(PREMIO_VOL, 0) : 'a realizada, sem adicional'}. Para a venda coberta empatar com a ação, a implícita teria de ficar ${pct(p.empate_venda_coberta, 0)} acima da realizada.</p>
     <p>O prêmio do modelo errou ${pct(premios.erro_absoluto, 0)} na mediana, considerando todos os prazos e strikes.</p></div>
     <div class="cartao"><h3>Vol implícita dividida pela realizada</h3><p>Por strike, em relação ao preço da ação</p><div class="barras">${linhas.map(([f, x]) => `<div class="barra d"><span>${esc(f)}</span><div class="trilho"><i style="left:0;width:${x / max * 100}%"></i><u style="left:${100 / max}%"></u></div><span class="v">${num(x, 2)}</span></div>`).join('')}</div>
     <p class="nota" style="margin:18px 0 0">Linha pontilhada: implícita igual à realizada. Opções com pelo menos 20 negócios no dia.</p></div></div>`;
@@ -270,22 +270,22 @@ function desenharEstudo() {
   </div></div>
 
   <div class="largura sec duas meio"><div>
-      <h2>A venda coberta ganha da ação com frequência, mas não rende mais</h2>
+      <h2>A venda coberta ganha da ação com frequência, mas rende menos</h2>
       <p style="margin-top:18px">Em ${MESES[prazoEstudo]}, ela bateu a ação em ${pct(vc.venceu_acao, 0)} das vezes. Na média rendeu ${pct(vc.media)}, contra ${pct(ac.media)} da ação. As altas que ela entrega são poucas e grandes.</p>
-      <p>A diferença de ${pontos(p.ic_venda_coberta.media)} ponto percentual cabe no acaso: o intervalo de 95% vai de ${pontos(p.ic_venda_coberta.de)} a ${pontos(p.ic_venda_coberta.ate)}. O que dá para afirmar é que acertar mais vezes não virou retorno maior.</p>
-      <p>E tudo depende do prêmio. No modelo, as médias empatam com a vol implícita ${pct(p.empate_venda_coberta, 0)} acima da realizada. É a primeira coisa a olhar no book.</p>
+      <p>${p.ic_venda_coberta.ate < 0 ? `A diferença de ${pontos(p.ic_venda_coberta.media)} ponto percentual não se explica pelo acaso: o intervalo de 95% vai de ${pontos(p.ic_venda_coberta.de)} a ${pontos(p.ic_venda_coberta.ate)}, todo abaixo de zero. Acertar mais vezes virou retorno menor.` : `A diferença de ${pontos(p.ic_venda_coberta.media)} ponto percentual ainda cabe no acaso neste prazo: o intervalo de 95% vai de ${pontos(p.ic_venda_coberta.de)} a ${pontos(p.ic_venda_coberta.ate)}. O que dá para afirmar é que acertar mais vezes não virou retorno maior.`}</p>
+      <p>E tudo depende do prêmio. As médias só empatariam com a vol implícita ${pct(p.empate_venda_coberta, 0)} acima da realizada, e no COTAHIST ela ficou perto da realizada. É a primeira coisa a olhar no book.</p>
     </div><div class="cartao">
       <h3>Retorno médio da venda coberta</h3><p>Em ${MESES[prazoEstudo]}, por adicional da vol implícita sobre a realizada</p>
-      <div class="barras">${sk.map(k => `<div class="barra ${k === '0.1' ? 'd' : ''}"><span>${k === '0.1' ? '+10%, o padrão do site' : +k === 0 ? 'Igual à realizada' : sinal(+k, 0)}</span><div class="trilho"><i style="left:0;width:${s[k] / smax * 100}%"></i><u style="left:${ac.media / smax * 100}%"></u></div><span class="v">${pct(s[k])}</span></div>`).join('')}</div>
+      <div class="barras">${sk.map(k => `<div class="barra ${+k === PREMIO_VOL ? 'd' : ''}"><span>${+k === 0 ? 'Igual à realizada' : sinal(+k, 0)}${+k === PREMIO_VOL ? ', o padrão do site' : ''}</span><div class="trilho"><i style="left:0;width:${s[k] / smax * 100}%"></i><u style="left:${ac.media / smax * 100}%"></u></div><span class="v">${pct(s[k])}</span></div>`).join('')}</div>
       <p class="nota" style="margin:18px 0 0">Linha pontilhada: média de só carregar a ação, ${pct(ac.media)}.</p>
   </div></div>
   ${contraMercado(p)}
   <div class="branca"><div class="largura sec"><div class="cabeca"><h2>Todas as estruturas em ${MESES[prazoEstudo]}</h2>
-      <p>Na média de ${MESES[prazoEstudo]}, o collar rendeu ${pct(co.media)} e o CDI, ${pct(p.cdi)}. A diferença também cabe no acaso (de ${pontos(p.ic_collar_cdi.de)} a ${pontos(p.ic_collar_cdi.ate)}), mas não há sinal de ganho sobre a renda fixa. Collar serve para quem já tem a ação e um motivo com data para se proteger.</p></div>
+      <p>Na média de ${MESES[prazoEstudo]}, o collar rendeu ${pct(co.media)} e o CDI, ${pct(p.cdi)}. A diferença cabe no acaso (de ${pontos(p.ic_collar_cdi.de)} a ${pontos(p.ic_collar_cdi.ate)}), mas não há sinal de ganho sobre a renda fixa. Collar serve para quem já tem a ação e um motivo com data para se proteger.</p></div>
       <div class="scroll"><table><thead><tr><th>${MESES[prazoEstudo]}</th><th>Média</th><th>Mediana</th><th>Positivo</th><th>Ganhou da ação</th><th>1 em 20 pior que</th><th>Pior caso</th></tr></thead><tbody>
       ${ks.map(k => { const q = p.estruturas[k]; return `<tr><td>${NOME(k)}</td><td>${pct(q.media)}</td><td>${pct(q.mediana)}</td><td>${pct(q.positivo, 0)}</td><td>${k === 'acao' ? '–' : pct(q.venceu_acao, 0)}</td><td>${pct(q.p5)}</td><td>${pct(q.pior)}</td></tr>`; }).join('')}
       </tbody></table></div>
-      <p class="nota" style="margin-top:16px">Prêmios de modelo, não de mercado. As três últimas estruturas incluem o CDI do caixa. O capital protegido não fechou em ${pct(p.estruturas.capital_protegido.nao_montou, 0)} das datas, com juro baixo, e elas ficaram fora da conta dele. Só entram ações líquidas hoje, o que favorece a ação. Mais em <a href="#metodo">Método</a>.</p>
+      <p class="nota" style="margin-top:16px">Prêmios de modelo, com a vol calibrada pelos prêmios negociados. As três últimas estruturas incluem o CDI do caixa. O capital protegido não fechou em ${pct(p.estruturas.capital_protegido.nao_montou, 0)} das datas, com juro baixo, e elas ficaram fora da conta dele. Só entram ações líquidas hoje, o que favorece a ação. Mais em <a href="#metodo">Método</a>.</p>
   </div></div>`;
   $('v-estudo').querySelector('.seg').onclick = ev => { const b = ev.target.closest('button'); if (b) { prazoEstudo = b.dataset.n; const y = scrollY; desenharEstudo(); scrollTo(0, y); $('v-estudo').querySelector('.seg [aria-pressed=true]').focus({ preventScroll: true }); } };
 }

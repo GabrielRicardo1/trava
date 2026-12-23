@@ -2,7 +2,7 @@
 // historico.py; tests/paridade.test.mjs garante que os dois lados dão o mesmo número.
 // Tudo é fração do preço da ação na montagem (S0 = 1).
 
-export const ANO = 252, CUSTO = 0.04, PREMIO_VOL = 0.10;
+export const ANO = 252, CUSTO = 0.04, PREMIO_VOL = 0;
 const INCLINACAO = 0.6, JANELA = 252, CURTA = 63, PASSO = 21;
 
 // Normal acumulada em dupla precisão (Hart, 1968, na forma de West, 2005)
