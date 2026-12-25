@@ -6,31 +6,36 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   testes:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: '3.12' }
-      - uses: actions/setup-node@v4
-        with: { node-version: '22' }
+      - uses: actions/setup-node@v7
+        with: { node-version: '24' }
       - run: pip install -e ".[dev]"
       - run: ruff check . && ruff format --check .
       - run: pytest -q
-      - run: python tests/gerar_paridade.py && node --test tests/paridade.test.mjs tests/i18n.test.mjs
+      - run: python tests/make_parity.py && node --test tests/parity.test.mjs tests/i18n.test.mjs
   publicar:
     if: github.ref == 'refs/heads/main'
     needs: testes
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.d.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/checkout@v7
+      - uses: actions/upload-pages-artifact@v5
         with: { path: site }
       - id: d
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

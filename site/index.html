@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title data-i18n="meta.titulo">Trava: bancada de renda variável</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>try{if(localStorage.getItem("lang")==="en"){document.documentElement.lang="en";document.documentElement.classList.add("i18n-pendente");setTimeout(function(){document.documentElement.classList.remove("i18n-pendente")},3000)}}catch(e){}</script>
+<script>(function(){var m={en:"en",pt:"pt-BR","pt-br":"pt-BR"},q=null,l=null;try{q=m[(new URLSearchParams(location.search).get("lang")||"").toLowerCase()]||null}catch(e){}try{if(q)localStorage.setItem("lang",q);l=localStorage.getItem("lang")}catch(e){}if((q||l)==="en"){document.documentElement.lang="en";document.documentElement.classList.add("i18n-pendente");setTimeout(function(){document.documentElement.classList.remove("i18n-pendente")},3000)}})()</script>
 <meta name="description" content="Monta operações estruturadas com ações da B3, testa no histórico e prepara a conversa com o cliente.">
 <link rel="canonical" href="https://gabrielricardo1.github.io/trava/">
 <meta property="og:type" content="website">
@@ -14,11 +14,17 @@
 <meta property="og:description" content="Sete operações estruturadas com ações da B3: perda máxima, teste histórico desde 2015 e casos sobre adequação ao perfil.">
 <meta property="og:url" content="https://gabrielricardo1.github.io/trava/">
 <meta property="og:image" content="https://gabrielricardo1.github.io/og/trava.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trava: bancada de operações estruturadas com ações da B3">
+<meta property="og:site_name" content="Gabriel Couto Ricardo">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#12302d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2312161e'/%3E%3Cpath d='M7 21h6l6-10h6' fill='none' stroke='%23d4b06a' stroke-width='2.4'/%3E%3C/svg%3E">
-<link rel="preload" href="fontes/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css">
+<link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="pular" href="#conteudo" data-i18n="topo.pular">Pular para o conteúdo</a>
@@ -36,14 +42,14 @@
   <div class="palco"><div class="largura"><div class="fala-cliente">
     <h1 data-i18n="frase.titulo">Quanto dá para perder nesta operação?</h1>
     <form id="pedido" class="frase">
-      <span data-i18n="frase.cliente">Cliente</span> <select id="perfil" aria-label="Perfil" data-i18n-attr="aria-label:frase.rotuloPerfil"><option value="conservador" data-i18n="perfis.conservador">conservador</option><option value="moderado" data-i18n="perfis.moderado">moderado</option><option value="arrojado" data-i18n="perfis.arrojado">arrojado</option></select><span data-i18n="frase.com">, com</span>
-      <span class="nq">R$ <input id="patrimonio" aria-label="Patrimônio em reais" data-i18n-attr="aria-label:frase.rotuloPatrimonio" inputmode="numeric" size="9"></span> <span data-i18n="frase.patrimonio">de patrimônio,</span>
-      <span id="verbo" data-i18n="frase.tem">tem</span> <span class="nq">R$ <input id="valor" aria-label="Valor da operação em reais" data-i18n-attr="aria-label:frase.rotuloValor" inputmode="numeric" size="8"></span>
-      <span id="prep" data-i18n="frase.em">em</span> <select id="ativo" aria-label="Ativo" data-i18n-attr="aria-label:frase.rotuloAtivo"></select>
-      <span data-i18n="frase.quer">e quer</span> <select id="objetivo" aria-label="Objetivo" data-i18n-attr="aria-label:frase.rotuloObjetivo"></select>
-      <span class="nq"><span data-i18n="frase.por">por</span> <select id="prazo" aria-label="Prazo" data-i18n-attr="aria-label:frase.rotuloPrazo"><option value="21" data-i18n="prazos.21">1 mês</option><option value="63" data-i18n="prazos.63">3 meses</option><option value="126" data-i18n="prazos.126">6 meses</option></select>.</span>
+      <span data-i18n="frase.cliente">Cliente</span> <select id="perfil" aria-label="Perfil" data-i18n-attr="aria-label:frase.rotuloPerfil"><option value="conservador" data-i18n="perfis.conservador">conservador</option><option value="moderado" selected data-i18n="perfis.moderado">moderado</option><option value="arrojado" data-i18n="perfis.arrojado">arrojado</option></select><span data-i18n="frase.com">, com</span>
+      <span class="nq">R$ <input id="patrimonio" aria-label="Patrimônio em reais" data-i18n-attr="aria-label:frase.rotuloPatrimonio" inputmode="numeric" size="9" value="300.000"></span> <span data-i18n="frase.patrimonio">de patrimônio,</span>
+      <span id="verbo" data-i18n="frase.tem">tem</span> <span class="nq">R$ <input id="valor" aria-label="Valor da operação em reais" data-i18n-attr="aria-label:frase.rotuloValor" inputmode="numeric" size="8" value="60.000"></span>
+      <span id="prep" data-i18n="frase.em">em</span> <select id="ativo" aria-label="Ativo" data-i18n-attr="aria-label:frase.rotuloAtivo"><option>PETR4</option></select>
+      <span data-i18n="frase.quer">e quer</span> <select id="objetivo" aria-label="Objetivo" data-i18n-attr="aria-label:frase.rotuloObjetivo"><option value="proteger" data-i18n="objetivos.proteger">proteger do tombo</option></select>
+      <span class="nq"><span data-i18n="frase.por">por</span> <select id="prazo" aria-label="Prazo" data-i18n-attr="aria-label:frase.rotuloPrazo"><option value="21" data-i18n="prazos.21">1 mês</option><option value="63" selected data-i18n="prazos.63">3 meses</option><option value="126" data-i18n="prazos.126">6 meses</option></select>.</span>
     </form>
-    <div id="pior" class="pior" aria-live="polite"></div></div>
+    <div id="pior" class="pior" aria-live="polite"><span data-i18n="montar.piorCaso">Pior caso</span><b>&#160;</b><span>&#160;</span></div></div>
     <div id="cena"><p class="espera" data-i18n="montar.carregando">Carregando preços…</p></div>
   </div></div>
   <div id="mesa" aria-live="polite"></div>
@@ -54,7 +60,7 @@
 
 <section id="v-metodo" hidden>
   <div class="largura abre">
-    <h1 data-i18n="metodo.titulo">Método e limites</h1>
+    <h2 class="t1" data-i18n="metodo.titulo">Método e limites</h2>
   </div>
   <div class="largura metodo">
     <h2 data-i18n="metodo.origemTitulo">De onde vêm os números</h2>
@@ -63,7 +69,7 @@
     <h2 data-i18n="metodo.premioTitulo">O prêmio das opções é de modelo, calibrado pelo mercado</h2>
     <div data-i18n-html="metodo.premio"><p>Cada prêmio sai de Black-Scholes, com a vol calibrada pelos prêmios negociados que a B3 publica no COTAHIST. A comparação está na tela Estudo. Quatro escolhas pesam no resultado:</p>
     <ul>
-      <li><strong>Volatilidade.</strong> Média da realizada em 3 e em 12 meses, sem adicional. Em 1,14 milhão de opções negociadas de 2015 a 2026, a implícita no dinheiro ficou entre 2,5% abaixo e 0,5% acima dessa média, conforme o prazo, e mudou bastante de um ano para outro. A primeira versão do site supunha 10% acima. O Estudo mostra como a conclusão muda com esse adicional.</li>
+      <li><strong>Volatilidade.</strong> Média da realizada em 3 e em 12 meses, sem adicional. Em 1,14 milhão de opções negociadas de 2015 a 2026, a razão entre a implícita no dinheiro e essa média ficou entre 0,975 e 1,005, conforme o prazo, e mudou bastante de um ano para outro. A primeira versão do site supunha 10% acima. O Estudo mostra como a conclusão muda com esse adicional.</li>
       <li><strong>Sorriso.</strong> Puts fora do dinheiro ficam mais caras e calls, mais baratas: 0,6 de vol relativa por unidade de ln(S/K). No mercado, o lado das puts é mais inclinado que isso.</li>
       <li><strong>Custo.</strong> Cada perna paga 4% do prêmio, como metade da diferença entre compra e venda. Corretagem, emolumentos e imposto ficam de fora.</li>
       <li><strong>Dividendos.</strong> Na B3 o strike é ajustado pelo provento em dinheiro. Por isso o teste usa o retorno total da ação e o modelo não desconta dividendos. A tributação do JCP não entra.</li>
@@ -77,11 +83,11 @@
       <li>As ações foram escolhidas por serem líquidas hoje. As que quebraram ou saíram da bolsa não estão aqui, e isso favorece a ação e a venda de put.</li>
       <li>As janelas se sobrepõem nos prazos de 3 e 6 meses, e as ações caem juntas. Por isso os intervalos sorteiam trimestres inteiros (semestres, no prazo de 6 meses), com todas as ações dentro. No prazo de 3 meses são 46 blocos, não 9.863 observações.</li>
       <li>Muitas ações não têm opções líquidas. A tela avisa quando o papel gira menos de R$ 100 milhões por dia. Na prática, o strike é o da grade listada e o preço é o do book.</li>
-      <li>Tudo vai até o vencimento, sem recompra, rolagem nem exercício antecipado.</li>
+      <li>Tudo vai até o vencimento, sem recompra, rolagem nem exercício antecipado. A exceção é o choque de 26/10, em que as posições são marcadas pelo modelo antes de vencer.</li>
     </ul></div>
 
     <h2 data-i18n="metodo.adequacaoTitulo">Adequação ao perfil</h2>
-    <div data-i18n-html="metodo.adequacao"><p>As regras da tela são um exemplo didático, não a política de uma instituição. Na prática vale a política de suitability da corretora, dentro das normas da CVM.</p></div>
+    <div data-i18n-html="metodo.adequacao"><p>As regras da tela são um exemplo didático, não a política de uma instituição. Na prática vale a política de suitability da corretora, que segue a Resolução CVM 30/2021.</p></div>
 
     <h2 data-i18n="metodo.conferenciaTitulo">Como o cálculo é conferido</h2>
     <div data-i18n-html="metodo.conferencia"><p>O motor existe em Python, para o estudo, e em JavaScript, para a tela. Um teste automático compara os dois em 630 combinações e no histórico de três ativos. Outros conferem um exemplo do livro do Hull, a paridade put-call, o custo zero do collar e que a volatilidade não usa dado do futuro.</p></div>

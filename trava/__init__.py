@@ -1,1 +1,1 @@
-"""Trava: precificação, montagem e teste histórico de operações estruturadas com ações."""
+"""Trava: pricing, setup and backtest of structured operations on stocks."""

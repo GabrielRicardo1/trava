@@ -1,7 +1,7 @@
 [project]
 name = "trava"
 version = "1.0.0"
-description = "Operações estruturadas com ações da B3: montagem, teste histórico e adequação ao perfil"
+description = "Structured option trades on B3 stocks: setup, backtest and suitability"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26", "scipy>=1.11"]
 

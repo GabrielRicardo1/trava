@@ -161,15 +161,18 @@ export default {
     razaoTitulo: 'Implied vol divided by realized vol',
     razaoSub: 'By strike, relative to the stock price',
     razaoNota: 'Dotted line: implied equal to realized. Options with at least 20 trades on the day.',
-    choqueTitulo: 'On Oct 26, 2026, the worst collar lost {collar}. The worst fence, {fence}.',
-    choqueTexto: 'In the first session after the presidential runoff, the Ibovespa fell {queda}. I rebuilt each structure on {acoes} stocks, set up on {data} and maturing that day. The bars show the worst result for each one.',
-    choqueFence: 'The fence lets down anyone who thought they were protected: below 85% of the price, losses start running again. Across stocks, the month ended at {acao} for holders of the stock alone and at {collar} with a collar.',
+    choqueTitulo: 'At the close on Oct 26, 2026, the worst collar was down {collar}. The worst fence, {fence}.',
+    choqueTexto: 'In the first session after the presidential runoff, the Ibovespa fell {queda}. I set up each structure on {acoes} stocks on {data}, using the {venc} expiry (October’s, on Oct 16, came before the drop), and marked the positions at the Oct 26 close with the site’s model. The bars show the worst result for each one.',
+    choqueVol: 'The mark uses realized vol with the drop included: {v0} at setup and {v1} on the day of the shock, at the median across stocks. In a shock, implied vol rises further than that, so the model tends to understate the value of the puts bought and the cost of buying back the options sold. With vol 50% higher, the worst collar would be down {collar} and the worst fence {fence}.',
+    choqueFence: 'The fence lets down anyone who thought they were protected: below 85% of the price, losses start running again. Across stocks, the position stood at {acao} for holders of the stock alone and at {collar} with a collar.',
     mediasTitulo: 'Average result in drops and rallies',
     mediasTexto: '{n} {prazo} trades on {acoes} stocks, since 2015. Average when the stock fell more than 10%, on the left, and when it rose more than 10%, on the right.',
     prazo: 'Term',
     vendaTitulo: 'The covered call beats the stock often, but returns less',
-    vendaTexto: 'Over {prazo}, it beat the stock {v} of the time. On average it returned {media}, versus {acao} for the stock. The rallies it gives up are few and large.',
-    vendaForaAcaso: 'The {d} percentage point gap is not explained by chance: the 95% interval runs from {de} to {ate}, entirely below zero. Winning more often turned into a lower return.',
+    vendaTexto: 'Over {prazo}, it beat the stock {v} of the time. On average it returned {media}, versus {acao} for the stock. The rallies it gives up are few and large. Only stocks that are liquid today are included, which favors the stock in this comparison.',
+    vendaForaAcaso: 'The {d} percentage point gap does not look like chance, but the margin is thin: the 95% interval runs from {de} to {ate}, below zero but close to it.',
+    vendaAno: 'Resampling whole years, the interval runs from {de} to {ate} and stays below zero. The conclusion holds given the premium model, whose error is not part of the interval.',
+    vendaAnoCruza: 'Resampling whole years, the interval runs from {de} to {ate} and already crosses zero. The conclusion also depends on the premium model, whose error is not part of the interval.',
     vendaAcaso: 'The {d} percentage point gap can still be chance at this term: the 95% interval runs from {de} to {ate}. What we can say is that winning more often did not turn into a higher return.',
     vendaPremio: 'And everything hinges on the premium. The averages would only match with implied vol {empate} above realized, and in COTAHIST it stayed close to realized. It is the first thing to check in the order book.',
     sensTitulo: 'Average covered call return',
@@ -185,7 +188,8 @@ export default {
     colGanhou: 'Beat the stock',
     colP5: '1 in 20 worse than',
     colPior: 'Worst case',
-    todasNota: 'Model premiums, with vol calibrated to traded premiums. The last three structures include CDI on the cash. The principal-protected note could not be set up on {v} of the dates, when rates were low, and those dates are left out of its numbers. Only stocks that are liquid today are included, which favors the stock. More in <a href="#metodo">Methodology</a>.',
+    colSharpe: 'Return/risk',
+    todasNota: 'Model premiums, with vol calibrated to traded premiums. The last three structures include CDI on the cash. The principal-protected structure could not be set up on {v} of the dates, when rates were low, and those dates are left out of its numbers. Only stocks that are liquid today are included, which favors the stock. Return/risk is the mean return in excess of CDI divided by the standard deviation of that excess, over the trade’s term, not annualized. More in <a href="#metodo">Methodology</a>.',
   },
   treino: {
     placar: '{pontos} out of {total}',
@@ -210,7 +214,7 @@ export default {
     premioTitulo: 'Option premiums come from a model calibrated to the market',
     premio: `<p>Each premium comes from Black-Scholes, with vol calibrated to the traded premiums that B3 publishes in COTAHIST. The comparison is on the Study screen. Four choices weigh on the result:</p>
     <ul>
-      <li><strong>Volatility.</strong> Average of 3-month and 12-month realized volatility, with no add-on. Across 1.14 million options traded from 2015 to 2026, at-the-money implied vol ranged from 2.5% below to 0.5% above that average, depending on the term, and changed a lot from one year to the next. The first version of the site assumed 10% above. The Study shows how the conclusion changes with that add-on.</li>
+      <li><strong>Volatility.</strong> Average of 3-month and 12-month realized volatility, with no add-on. Across 1.14 million options traded from 2015 to 2026, the ratio of at-the-money implied vol to that average ranged from 0.975 to 1.005, depending on the term, and changed a lot from one year to the next. The first version of the site assumed 10% above. The Study shows how the conclusion changes with that add-on.</li>
       <li><strong>Smile.</strong> Out-of-the-money puts get more expensive and calls cheaper: 0.6 of relative vol per unit of ln(S/K). In the market, the put side is steeper than that.</li>
       <li><strong>Cost.</strong> Each leg pays 4% of the premium, standing in for half the bid-ask spread. Brokerage, exchange fees and taxes are left out.</li>
       <li><strong>Dividends.</strong> On B3 the strike is adjusted for cash distributions. That is why the backtest uses the stock’s total return and the model does not discount dividends. Taxation of JCP (interest on equity) is not included.</li>
@@ -222,10 +226,10 @@ export default {
       <li>The stocks were picked because they are liquid today. Those that went bust or were delisted are not here, and that favors the stock and the short put.</li>
       <li>Windows overlap at the 3- and 6-month terms, and stocks fall together. That is why the intervals resample whole quarters (half-years, at the 6-month term), with all stocks inside. At the 3-month term that comes to 46 blocks, rather than 9,863 observations.</li>
       <li>Many stocks do not have liquid options. The screen warns you when the stock trades less than R$ 100 million a day. In practice, the strike is one from the listed grid and the price is the one in the order book.</li>
-      <li>Everything is held to maturity, with no buyback, rolling or early exercise.</li>
+      <li>Everything is held to maturity, with no buyback, rolling or early exercise. The exception is the Oct 26 shock, where positions are marked with the model before expiry.</li>
     </ul>`,
     adequacaoTitulo: 'Suitability',
-    adequacao: '<p>The rules on screen are a teaching example rather than any institution’s policy. In practice, the brokerage’s suitability policy applies, within CVM rules.</p>',
+    adequacao: '<p>The rules on screen are a teaching example rather than any institution’s policy. In practice, the brokerage’s suitability policy applies, under CVM Resolution 30/2021.</p>',
     conferenciaTitulo: 'How the calculation is checked',
     conferencia: '<p>The engine exists in Python, for the study, and in JavaScript, for the screen. An automated test compares the two across 630 combinations and on the history of three assets. Other tests check an example from Hull’s book, put-call parity, the collar’s zero cost and that volatility uses no future data.</p>',
   },
@@ -256,7 +260,7 @@ export default {
       objecao: ['If it is zero cost, how do you make money?', 'There is brokerage and the bid-ask spread on the options, and that is already built into the cap. I will show you the amount before you decide.'],
     },
     fence: {
-      nome: 'Fence', outro: 'collar with a limited floor', linha: 'Higher cap, protection only down to 85%.',
+      nome: 'Put-spread collar (fence)', outro: 'collar with a limited floor', linha: 'Higher cap, protection only down to 85%.',
       abertura: 'Your {t} shares are protected between {kPut} and {kPiso} until {venc}, with a cap at {kCall}. The cap is higher than the collar’s because the protection only goes so far down.',
       abre: 'protection in a large drop and the upside above the cap',
       risco: 'Below the floor, losses start running again. In a shock like the one on Oct 26, 2026, the protection runs out halfway through the fall.',
@@ -280,7 +284,7 @@ export default {
       objecao: ['So it is easy money?', 'No. You win a little many times and lose a lot now and then. It only makes sense on a stock you would buy anyway.'],
     },
     capital_protegido: {
-      nome: 'Principal-protected note', outro: 'interest funds the upside', linha: 'Returns the principal and takes part in the upside up to a cap.',
+      nome: 'Principal-protected structure', outro: 'interest funds the upside', linha: 'Returns the principal and takes part in the upside up to a cap.',
       abertura: 'The money stays in fixed income and only the interest buys the chance of upside in {t}, up to {kCall}. In the worst case, on {venc}, you get back the amount invested.',
       abre: 'the CDI for the period. If the stock does not rise, you get the same amount back, with no return',
       risco: 'The protection is nominal and only holds at maturity. Breaking even, at these rates, means losing to CDI.',
@@ -420,7 +424,7 @@ export default {
       texto: 'A R$ 150,000 CDB has matured and she does not need the money for six months. She wants exposure to the stock market, but will not accept getting back less than she invested.',
       opcoes: [
         'The principal comes back at maturity and the interest pays for the chance of upside.',
-        'It is borderline: today the interest almost covers the premium. If the option gets more expensive, the principal shrinks. The principal-protected note locks this in at setup.',
+        'It is borderline: today the interest almost covers the premium. If the option gets more expensive, the principal shrinks. The principal-protected structure locks this in at setup.',
         'A large loss is possible in a drop. It is the opposite of what she asked for.',
         'She would have to buy the index, and the floor still allows a 5% loss.',
       ],

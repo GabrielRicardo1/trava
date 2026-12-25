@@ -163,15 +163,18 @@ export default {
     razaoTitulo: 'Vol implícita dividida pela realizada',
     razaoSub: 'Por strike, em relação ao preço da ação',
     razaoNota: 'Linha pontilhada: implícita igual à realizada. Opções com pelo menos 20 negócios no dia.',
-    choqueTitulo: 'Em 26/10/2026, o pior collar perdeu {collar}. O pior fence, {fence}.',
-    choqueTexto: 'No primeiro pregão após o segundo turno, o Ibovespa caiu {queda}. Refiz cada estrutura em {acoes} ações, montada em {data} e vencendo naquele dia. As barras mostram o pior resultado de cada uma.',
-    choqueFence: 'O fence frustra quem se achava protegido: abaixo de 85% do preço, a perda volta a correr. Na média das ações, o mês terminou em {acao} para quem só tinha o papel e em {collar} com collar.',
+    choqueTitulo: 'No fechamento de 26/10/2026, o pior collar perdia {collar}. O pior fence, {fence}.',
+    choqueTexto: 'No primeiro pregão após o segundo turno, o Ibovespa caiu {queda}. Montei cada estrutura em {acoes} ações no dia {data}, com o vencimento de {venc} (o de outubro, em 16/10, veio antes da queda), e marquei as posições no fechamento de 26/10 com o modelo do site. As barras mostram o pior resultado de cada uma.',
+    choqueVol: 'A marcação usa a vol realizada com a queda dentro da conta: {v0} na montagem e {v1} no dia do choque, na mediana das ações. Num choque a implícita sobe mais do que isso, então o modelo tende a subestimar o valor das puts compradas e também o custo de recomprar as opções vendidas. Com a vol 50% maior, o pior collar perderia {collar} e o pior fence, {fence}.',
+    choqueFence: 'O fence frustra quem se achava protegido: abaixo de 85% do preço, a perda volta a correr. Na média das ações, a posição estava em {acao} para quem só tinha o papel e em {collar} com collar.',
     mediasTitulo: 'Resultado médio nas quedas e nas altas',
     mediasTexto: '{n} montagens de {prazo} em {acoes} ações, desde 2015. Média quando a ação caiu mais de 10%, à esquerda, e quando subiu mais de 10%, à direita.',
     prazo: 'Prazo',
     vendaTitulo: 'A venda coberta ganha da ação com frequência, mas rende menos',
-    vendaTexto: 'Em {prazo}, ela bateu a ação em {v} das vezes. Na média rendeu {media}, contra {acao} da ação. As altas que ela entrega são poucas e grandes.',
-    vendaForaAcaso: 'A diferença de {d} ponto percentual não se explica pelo acaso: o intervalo de 95% vai de {de} a {ate}, todo abaixo de zero. Acertar mais vezes virou retorno menor.',
+    vendaTexto: 'Em {prazo}, ela bateu a ação em {v} das vezes. Na média rendeu {media}, contra {acao} da ação. As altas que ela entrega são poucas e grandes. Só entram ações líquidas hoje, o que favorece a ação nesta comparação.',
+    vendaForaAcaso: 'A diferença de {d} ponto percentual não parece acaso, mas a margem é curta: o intervalo de 95% vai de {de} a {ate}, abaixo de zero, mas perto dele.',
+    vendaAno: 'Sorteando anos inteiros, o intervalo vai de {de} a {ate} e continua abaixo. A conclusão vale dado o modelo de prêmio, cujo erro não entra no intervalo.',
+    vendaAnoCruza: 'Sorteando anos inteiros, o intervalo vai de {de} a {ate} e já cruza o zero. A conclusão também depende do modelo de prêmio, cujo erro não entra no intervalo.',
     vendaAcaso: 'A diferença de {d} ponto percentual ainda cabe no acaso neste prazo: o intervalo de 95% vai de {de} a {ate}. O que dá para afirmar é que acertar mais vezes não virou retorno maior.',
     vendaPremio: 'E tudo depende do prêmio. As médias só empatariam com a vol implícita {empate} acima da realizada, e no COTAHIST ela ficou perto da realizada. É a primeira coisa a olhar no book.',
     sensTitulo: 'Retorno médio da venda coberta',
@@ -187,7 +190,8 @@ export default {
     colGanhou: 'Ganhou da ação',
     colP5: '1 em 20 pior que',
     colPior: 'Pior caso',
-    todasNota: 'Prêmios de modelo, com a vol calibrada pelos prêmios negociados. As três últimas estruturas incluem o CDI do caixa. O capital protegido não fechou em {v} das datas, com juro baixo, e elas ficaram fora da conta dele. Só entram ações líquidas hoje, o que favorece a ação. Mais em <a href="#metodo">Método</a>.',
+    colSharpe: 'Retorno/risco',
+    todasNota: 'Prêmios de modelo, com a vol calibrada pelos prêmios negociados. As três últimas estruturas incluem o CDI do caixa. O capital protegido não fechou em {v} das datas, com juro baixo, e elas ficaram fora da conta dele. Só entram ações líquidas hoje, o que favorece a ação. Retorno/risco é a média acima do CDI dividida pelo desvio padrão dessa diferença, no prazo da montagem, sem anualizar. Mais em <a href="#metodo">Método</a>.',
   },
   treino: {
     placar: '{pontos} de {total}',
@@ -212,7 +216,7 @@ export default {
     premioTitulo: 'O prêmio das opções é de modelo, calibrado pelo mercado',
     premio: `<p>Cada prêmio sai de Black-Scholes, com a vol calibrada pelos prêmios negociados que a B3 publica no COTAHIST. A comparação está na tela Estudo. Quatro escolhas pesam no resultado:</p>
     <ul>
-      <li><strong>Volatilidade.</strong> Média da realizada em 3 e em 12 meses, sem adicional. Em 1,14 milhão de opções negociadas de 2015 a 2026, a implícita no dinheiro ficou entre 2,5% abaixo e 0,5% acima dessa média, conforme o prazo, e mudou bastante de um ano para outro. A primeira versão do site supunha 10% acima. O Estudo mostra como a conclusão muda com esse adicional.</li>
+      <li><strong>Volatilidade.</strong> Média da realizada em 3 e em 12 meses, sem adicional. Em 1,14 milhão de opções negociadas de 2015 a 2026, a razão entre a implícita no dinheiro e essa média ficou entre 0,975 e 1,005, conforme o prazo, e mudou bastante de um ano para outro. A primeira versão do site supunha 10% acima. O Estudo mostra como a conclusão muda com esse adicional.</li>
       <li><strong>Sorriso.</strong> Puts fora do dinheiro ficam mais caras e calls, mais baratas: 0,6 de vol relativa por unidade de ln(S/K). No mercado, o lado das puts é mais inclinado que isso.</li>
       <li><strong>Custo.</strong> Cada perna paga 4% do prêmio, como metade da diferença entre compra e venda. Corretagem, emolumentos e imposto ficam de fora.</li>
       <li><strong>Dividendos.</strong> Na B3 o strike é ajustado pelo provento em dinheiro. Por isso o teste usa o retorno total da ação e o modelo não desconta dividendos. A tributação do JCP não entra.</li>
@@ -224,15 +228,15 @@ export default {
       <li>As ações foram escolhidas por serem líquidas hoje. As que quebraram ou saíram da bolsa não estão aqui, e isso favorece a ação e a venda de put.</li>
       <li>As janelas se sobrepõem nos prazos de 3 e 6 meses, e as ações caem juntas. Por isso os intervalos sorteiam trimestres inteiros (semestres, no prazo de 6 meses), com todas as ações dentro. No prazo de 3 meses são 46 blocos, não 9.863 observações.</li>
       <li>Muitas ações não têm opções líquidas. A tela avisa quando o papel gira menos de R$ 100 milhões por dia. Na prática, o strike é o da grade listada e o preço é o do book.</li>
-      <li>Tudo vai até o vencimento, sem recompra, rolagem nem exercício antecipado.</li>
+      <li>Tudo vai até o vencimento, sem recompra, rolagem nem exercício antecipado. A exceção é o choque de 26/10, em que as posições são marcadas pelo modelo antes de vencer.</li>
     </ul>`,
     adequacaoTitulo: 'Adequação ao perfil',
-    adequacao: '<p>As regras da tela são um exemplo didático, não a política de uma instituição. Na prática vale a política de suitability da corretora, dentro das normas da CVM.</p>',
+    adequacao: '<p>As regras da tela são um exemplo didático, não a política de uma instituição. Na prática vale a política de suitability da corretora, que segue a Resolução CVM 30/2021.</p>',
     conferenciaTitulo: 'Como o cálculo é conferido',
     conferencia: '<p>O motor existe em Python, para o estudo, e em JavaScript, para a tela. Um teste automático compara os dois em 630 combinações e no histórico de três ativos. Outros conferem um exemplo do livro do Hull, a paridade put-call, o custo zero do collar e que a volatilidade não usa dado do futuro.</p>',
   },
 
-  // Estruturas e casos (clientes e situações fictícios). A ordem e as respostas certas ficam em js/conteudo.js.
+  // Estruturas e casos (clientes e situações fictícios). A ordem e as respostas certas ficam em js/content.js.
   estruturas: {
     venda_coberta: {
       nome: 'Venda coberta', outro: 'financiamento', linha: 'Recebe prêmio e aceita vender a 105%.',
@@ -297,7 +301,7 @@ export default {
     ligar: 'Ligar agora, com o número', esperar: 'Esperar o mercado acalmar', email: 'Mandar um comunicado por e-mail', zerar: 'Zerar a posição para proteger o cliente',
   },
 
-  // opcoes: o porquê de cada alternativa, na ordem de js/conteudo.js
+  // opcoes: o porquê de cada alternativa, na ordem de js/content.js
   casos: [
     {
       titulo: 'Metade da vida numa ação', quem: 'Marta, 58 anos, moderada',

@@ -1,55 +1,58 @@
 # Trava
 
-[![testes e site](https://github.com/GabrielRicardo1/trava/actions/workflows/site.yml/badge.svg)](https://github.com/GabrielRicardo1/trava/actions/workflows/site.yml)
+**English** · [Português](README.pt-BR.md) · [Live site](https://gabrielricardo1.github.io/trava/)
 
-**[Abrir o site](https://gabrielricardo1.github.io/trava/)** · [Portfólio](https://gabrielricardo1.github.io/) · dados do [Lastro](https://github.com/GabrielRicardo1/lastro)
+[![tests and site](https://github.com/GabrielRicardo1/trava/actions/workflows/site.yml/badge.svg)](https://github.com/GabrielRicardo1/trava/actions/workflows/site.yml)
 
-Bancada para estudar operações estruturadas: parte do perfil e do objetivo de um investidor, monta a operação, mostra o pior caso, testa no histórico do próprio ativo e explica tudo em português claro.
+[Portfolio](https://gabrielricardo1.github.io/) · data from [Lastro](https://github.com/GabrielRicardo1/lastro)
 
-![Tela Montar](docs/montar.png)
+A workbench for studying structured option trades on Brazilian stocks. It starts from an investor's risk profile and goal, sets up the trade, shows the worst case, backtests it on the stock's own history and explains it in plain language. The site opens in Portuguese; the PT-BR | EN toggle in the header switches the language, and the address also accepts `?lang=en`.
 
-## O que tem
+![Build screen](docs/montar.png)
 
-| Tela | Pergunta que responde |
+## What is in it
+
+| Screen | What it answers |
 |---|---|
-| **Montar** | Para este investidor, com esta posição e este objetivo, qual estrutura faz sentido? Mostra resultado no vencimento, estruturas lado a lado, boleta, gregas, adequação ao perfil, histórico no ativo e uma explicação em linguagem simples. |
-| **Estudo** | O que cada estrutura entrega quando a ação cai, quando sobe e na média? E em 26/10/2026, quando o Ibovespa caiu 13,88%? |
-| **Casos** | Dez situações fictícias sobre adequação ao perfil: qual é a melhor decisão e como explicá-la. Em algumas, a resposta certa é não montar nada. |
-| **Método** | O que é medido, o que é suposto e o que o teste não vê. |
+| **Build** | For this investor, with this position and this goal, which structure makes sense? Shows the payoff at expiry, structures side by side, the order ticket, greeks, suitability, the backtest on the stock and a plain-language explanation. |
+| **Study** | What does each structure deliver when the stock falls, when it rises and on average? And on Oct 26, 2026, when the Ibovespa fell 13.88%? |
+| **Cases** | Ten fictitious suitability situations: what the best decision is and how to explain it. In some of them, the right answer is to set up nothing. |
+| **Methodology** | What is measured, what is assumed and what the backtest does not see. |
 
-Estruturas: venda coberta, put protetora, collar, fence, trava de alta, venda de put com caixa e capital protegido.
+Structures: covered call, protective put, collar, put-spread collar (fence), bull call spread, cash-secured put and principal-protected structure.
 
-## O que o estudo encontrou
+## What the study found
 
-Uma montagem por mês em 79 ações, de 2015 a 2026, no prazo de 3 meses (9.863 montagens):
+One setup a month on 79 stocks, from 2015 to 2026, with a 3-month term (9,863 setups):
 
-- A venda coberta ganha da ação com frequência e rende menos. Bateu a ação em 67% das vezes, mas rendeu 3,3% na média, contra 4,9% da ação. A diferença de -1,6 p.p. não se explica pelo acaso: o intervalo de 95% vai de -3,0 a -0,3 p.p. As médias só empatariam com a vol implícita 22% acima da realizada.
-- O collar funciona como seguro. Quando a ação caiu mais de 10%, ele perdeu 5% em vez de 21%. Na média rendeu 2,2%, contra 2,4% do CDI, sem diferença estatística (-1,0 a +0,4 p.p.).
-- O fence protege só até 85% do preço. No choque de 26/10/2026, o pior fence perdeu 32%. O pior collar, 5%.
+- The covered call beats the stock often and returns less. It beat the stock 67% of the time, but returned 3.3% on average, against 4.9% for the stock. For the -1.6 percentage point gap, the 95% interval sits below zero, but close to it: from -3.0 to -0.3 p.p. Resampling whole years instead of quarters, it runs from -3.2 to -0.1 and stays below. The conclusion holds given the premium model, whose error is not part of the interval: the averages would only match with implied vol 22% above realized. Only stocks that are liquid today are included, which favors the stock in this comparison.
+- Adjusted for risk, the gap remains. Dividing the mean return over CDI by its standard deviation, per quarter, the stock scores 0.11, the covered call 0.07 and the collar -0.05.
+- The collar works as insurance. When the stock fell more than 10%, it lost 5% instead of 21%. On average it returned 2.2%, against 2.4% for CDI, with no statistical difference (-1.0 to +0.4 p.p.).
+- The fence only protects down to 85% of the price. In the Oct 26, 2026 shock, with positions set up on Sep 24 for the November expiry (Nov 19; October's, on Oct 16, came before the drop) and marked at the close with the model, the worst fence was down 32.9% and the worst collar 5.7%. The mark uses realized vol up to that day, which went from 30% to 48% at the median. In a shock implied vol rises further than that, so the model tends to understate the puts bought and the cost of buying back the options sold: with vol 50% higher, the worst collar would be down 5.2% and the worst fence 34.7%.
 
-Os intervalos vêm de bootstrap por blocos de trimestre, porque as janelas se sobrepõem e as ações caem juntas. Os prêmios saem de Black-Scholes, com a vol calibrada pelos prêmios negociados: em 1,14 milhão de opções do COTAHIST da B3, de 2015 a 2026, a vol implícita no dinheiro ficou entre 2,5% abaixo e 0,5% acima da realizada, conforme o prazo. A primeira versão supunha 10% acima, e com ela a diferença da venda coberta cabia no acaso. O módulo `trava.premios` refaz essa conferência, e as suposições e os vieses estão na tela Método.
+The intervals come from a block bootstrap over quarters, because the windows overlap and stocks fall together. Premiums come from Black-Scholes, with vol calibrated to traded premiums: across 1.14 million options in B3's COTAHIST files, from 2015 to 2026, the ratio of at-the-money implied vol to realized vol ranged from 0.975 to 1.005, depending on the term. The first version assumed implied vol 10% above realized, and under that assumption the covered call gap could have been chance. The `trava.premiums` module reruns this check, and the assumptions and biases are on the Methodology screen.
 
-## Como funciona
+## How it works
 
 ```
-trava/precos.py       Black-Scholes com sorriso simplificado
-trava/estruturas.py   as sete estruturas e o resultado no vencimento
-trava/historico.py    montagem mensal, sem olhar o futuro
-trava/premios.py      confere o modelo contra os prêmios negociados (COTAHIST)
-trava/__main__.py     lê o export do Lastro e grava site/dados
-site/                 HTML, CSS e JavaScript, sem build e sem dependência, com os tokens do portfólio
-tests/                testes do motor e paridade entre Python e JavaScript
+trava/pricing.py      Black-Scholes with a simplified smile
+trava/structures.py   the seven structures, the result at expiry and the mark before it
+trava/backtest.py     monthly setups with no look-ahead, summary and block intervals
+trava/premiums.py     checks the model against traded premiums (COTAHIST)
+trava/__main__.py     reads Lastro's export and writes site/data
+site/                 HTML, CSS and JavaScript, no build step and no dependencies, with the portfolio's design tokens
+tests/                tests for the engine, the COTAHIST reader, Python and JavaScript parity and both languages
 ```
 
-O motor existe em Python, para o estudo, e em JavaScript, para a tela responder na hora. O teste de paridade garante que os dois dão o mesmo número.
+The engine exists in Python, for the study, and in JavaScript (`site/js/engine.js`), so the screen responds instantly. The parity test makes sure both return the same number. The code is in English; the on-screen text lives in the dictionaries `site/i18n/pt-BR.js` and `site/i18n/en.js`, and the JSON files in `site/data` keep their Portuguese keys.
 
-## Rodar
+## Running it
 
 ```bash
 python -m http.server 8000 --directory site    # http://localhost:8000
 ```
 
-Refazer os dados e o estudo:
+Rebuilding the data and the study:
 
 ```bash
 pip install -e ".[dev]"
@@ -57,23 +60,23 @@ git clone https://github.com/GabrielRicardo1/lastro ../lastro
 python -m trava --lastro ../lastro
 ```
 
-Conferir o modelo contra os prêmios negociados (usa os arquivos anuais da B3 que o Lastro baixa):
+Checking the model against traded premiums (uses the yearly B3 files that Lastro downloads):
 
 ```bash
-python -m trava.premios --cotahist ../lastro/dados/brutos/b3
+python -m trava.premiums --cotahist ../lastro/dados/brutos/b3
 ```
 
-Testes:
+Tests:
 
 ```bash
 pytest
-python tests/gerar_paridade.py && node --test tests/paridade.test.mjs
+python tests/make_parity.py && node --test tests/parity.test.mjs tests/i18n.test.mjs
 ```
 
-## Aviso
+## Disclaimer
 
-Projeto de estudo. Clientes e casos são fictícios, e as regras de adequação são um exemplo didático. Nada aqui é recomendação de investimento.
+A study project. Clients and cases are fictitious, and the suitability rules are a teaching example. Nothing here is investment advice.
 
-## Licença
+## License
 
-MIT. Veja [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

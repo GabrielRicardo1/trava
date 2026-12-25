@@ -1,28 +1,29 @@
-// Estrutura de cada operação e dos casos de adequação. Clientes e situações são fictícios.
-// Os textos ficam em i18n/pt-BR.js e i18n/en.js; aqui ficam a ordem, as respostas certas e os dados de cada caso.
-import { textos, preencher } from './i18n.js';
+// Shape of each structure and of the suitability cases. Clients and situations are fictitious.
+// The text lives in i18n/pt-BR.js and i18n/en.js; this file holds the order, the right answers and each case's data.
+// Ids and field names (perfil, objetivo, valor...) match the form ids and dictionary keys.
+import { texts, fill } from './i18n.js';
 
-// Cada chave vira um getter: o texto sai sempre do idioma ativo
-const comTexto = (alvo, campos, ler) => { for (const c of campos) Object.defineProperty(alvo, c, { enumerable: true, get: () => ler()[c] }); return alvo; };
+// Each key becomes a getter: the text always comes from the active language
+const withText = (target, fields, read) => { for (const f of fields) Object.defineProperty(target, f, { enumerable: true, get: () => read()[f] }); return target; };
 
-const OBJ = {
-  proteger: { usa: 'acao', ordem: ['collar', 'put_protetora', 'fence'] },
-  renda: { usa: 'acao', ordem: ['venda_coberta'] },
-  comprar: { usa: 'caixa', ordem: ['put_vendida'] },
-  alta: { usa: 'caixa', ordem: ['trava_alta', 'capital_protegido'] },
+const GOAL_SHAPES = {
+  proteger: { uses: 'stock', order: ['collar', 'put_protetora', 'fence'] },
+  renda: { uses: 'stock', order: ['venda_coberta'] },
+  comprar: { uses: 'cash', order: ['put_vendida'] },
+  alta: { uses: 'cash', order: ['trava_alta', 'capital_protegido'] },
 };
-export const OBJETIVOS = Object.fromEntries(Object.entries(OBJ).map(([k, o]) => [k, comTexto({ ...o }, ['nome'], () => ({ nome: textos().objetivos[k] }))]));
+export const GOALS = Object.fromEntries(Object.entries(GOAL_SHAPES).map(([k, o]) => [k, withText({ ...o }, ['nome'], () => ({ nome: texts().objetivos[k] }))]));
 
-const NOMES = ['venda_coberta', 'put_protetora', 'collar', 'fence', 'trava_alta', 'put_vendida', 'capital_protegido'];
-export const ESTRUTURAS = Object.fromEntries(NOMES.map(k => {
-  const d = () => textos().estruturas[k];
-  const s = comTexto({}, ['nome', 'outro', 'linha', 'abre', 'risco', 'perguntas', 'objecao'], d);
-  s.abertura = a => preencher(d().abertura, a);
+const NAMES = ['venda_coberta', 'put_protetora', 'collar', 'fence', 'trava_alta', 'put_vendida', 'capital_protegido'];
+export const STRUCTURES = Object.fromEntries(NAMES.map(k => {
+  const d = () => texts().estruturas[k];
+  const s = withText({}, ['nome', 'outro', 'linha', 'abre', 'risco', 'perguntas', 'objecao'], d);
+  s.abertura = a => fill(d().abertura, a);
   return [k, s];
 }));
 
-// opcoes: [id, é a melhor]; falas: é a melhor
-const ESTRUTURA_CASOS = [
+// opcoes: [id, is the best]; falas: is the best
+const CASE_SHAPES = [
   { ctx: { t: 'VALE3', valor: 400000, patrimonio: 900000, perfil: 'moderado', objetivo: 'proteger', n: 126 },
     opcoes: [['collar', true], ['fence', false], ['venda_coberta', false], ['put_protetora', false]], falas: [false, true, false] },
   { ctx: { t: 'ITUB4', valor: 200000, patrimonio: 1200000, perfil: 'arrojado', objetivo: 'renda', n: 63 },
@@ -45,14 +46,14 @@ const ESTRUTURA_CASOS = [
     opcoes: [['ligar', true], ['esperar', false], ['email', false], ['zerar', false]], falas: [false, true, false] },
 ];
 
-export const CASOS = ESTRUTURA_CASOS.map((c, i) => {
-  const d = () => textos().casos[i];
-  return comTexto({
+export const CASES = CASE_SHAPES.map((c, i) => {
+  const d = () => texts().casos[i];
+  return withText({
     ctx: c.ctx,
-    opcoes: c.opcoes.map(([id, ok], j) => comTexto({ id, ok }, ['por'], () => ({ por: d().opcoes[j] }))),
-    falas: c.falas.map((ok, j) => comTexto({ ok }, ['texto', 'por'], () => d().falas[j])),
+    opcoes: c.opcoes.map(([id, ok], j) => withText({ id, ok }, ['por'], () => ({ por: d().opcoes[j] }))),
+    falas: c.falas.map((ok, j) => withText({ ok }, ['texto', 'por'], () => d().falas[j])),
   }, ['titulo', 'quem', 'texto'], d);
 });
 
-const IDS_ACOES = ['nada', 'refazer_perfil', 'rolar', 'ligar', 'esperar', 'email', 'zerar'];
-export const ACOES = comTexto({}, IDS_ACOES, () => textos().acoes);
+const ACTION_IDS = ['nada', 'refazer_perfil', 'rolar', 'ligar', 'esperar', 'email', 'zerar'];
+export const ACTIONS = withText({}, ACTION_IDS, () => texts().acoes);

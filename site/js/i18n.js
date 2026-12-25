@@ -1,70 +1,76 @@
-// Idioma da página: PT-BR por padrão, EN só por escolha explícita, guardada em localStorage "lang".
-// No HTML: data-i18n="chave" (texto), data-i18n-html="chave" (com marcação) e
-// data-i18n-attr="atributo:chave; outro:chave" (atributos).
+// Page language: PT-BR by default, EN only by explicit choice, stored in localStorage "lang".
+// ?lang=en or ?lang=pt in the address also picks the language (the inline script in index.html
+// stores it before the first paint). In the HTML: data-i18n="key" (text), data-i18n-html="key"
+// (with markup) and data-i18n-attr="attribute:key; other:key" (attributes).
 import pt from '../i18n/pt-BR.js';
 import en from '../i18n/en.js';
 
-export const DICIONARIOS = { 'pt-BR': pt, en };
+export const DICTIONARIES = { 'pt-BR': pt, en };
 const LOCALES = { 'pt-BR': 'pt-BR', en: 'en-US' };
-const PADRAO = 'pt-BR';
-const CHAVE = 'lang';
-const temDoc = typeof document !== 'undefined';
-const ouvintes = [];
+const QUERY = { en: 'en', pt: 'pt-BR', 'pt-br': 'pt-BR' };
+const DEFAULT = 'pt-BR';
+const KEY = 'lang';
+const hasDoc = typeof document !== 'undefined';
+const listeners = [];
 
-const valido = v => Object.hasOwn(LOCALES, v);
-function lerEscolha() {
-  if (!temDoc) return PADRAO;
-  try { const v = localStorage.getItem(CHAVE); return valido(v) ? v : PADRAO; } catch { return PADRAO; }
+const valid = v => Object.hasOwn(LOCALES, v);
+function readChoice() {
+  if (!hasDoc) return DEFAULT;
+  try {
+    const q = QUERY[(new URLSearchParams(location.search).get(KEY) || '').toLowerCase()];
+    if (q) return q;
+  } catch { /* no URL API: fall through to storage */ }
+  try { const v = localStorage.getItem(KEY); return valid(v) ? v : DEFAULT; } catch { return DEFAULT; }
 }
-let atual = lerEscolha();
+let current = readChoice();
 
-export const idioma = () => atual;
-export const locale = () => LOCALES[atual];
-export const textos = () => DICIONARIOS[atual];
+export const language = () => current;
+export const locale = () => LOCALES[current];
+export const texts = () => DICTIONARIES[current];
 
-const buscar = (d, chave) => chave.split('.').reduce((n, k) => (n == null ? n : n[k]), d);
-// {nome} recebe vars.nome; o que não tiver valor fica como está
-export const preencher = (s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : s);
+const lookup = (d, key) => key.split('.').reduce((n, k) => (n == null ? n : n[k]), d);
+// {name} takes vars.name; placeholders without a value stay as they are
+export const fill = (s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : s);
 
-export function t(chave, vars) {
-  let s = buscar(DICIONARIOS[atual], chave);
-  if (typeof s !== 'string') s = buscar(pt, chave);
-  return typeof s === 'string' ? preencher(s, vars) : chave;
+export function t(key, vars) {
+  let s = lookup(DICTIONARIES[current], key);
+  if (typeof s !== 'string') s = lookup(pt, key);
+  return typeof s === 'string' ? fill(s, vars) : key;
 }
 
-export function aplicar(raiz = document) {
-  raiz.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
-  raiz.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
-  raiz.querySelectorAll('[data-i18n-attr]').forEach(el => {
-    for (const par of el.dataset.i18nAttr.split(';')) {
-      const [attr, chave] = par.split(':').map(s => s.trim());
-      if (attr && chave) el.setAttribute(attr, t(chave));
+export function apply(root = document) {
+  root.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  root.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+  root.querySelectorAll('[data-i18n-attr]').forEach(el => {
+    for (const pair of el.dataset.i18nAttr.split(';')) {
+      const [attr, key] = pair.split(':').map(s => s.trim());
+      if (attr && key) el.setAttribute(attr, t(key));
     }
   });
-  if (raiz !== document) return;
-  document.documentElement.lang = atual;
+  if (root !== document) return;
+  document.documentElement.lang = current;
   document.title = t('meta.titulo');
   document.querySelector('meta[name="description"]')?.setAttribute('content', t('meta.descricao'));
-  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === atual)));
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === current)));
 }
 
-export function definir(novo) {
-  if (!valido(novo) || novo === atual) return;
-  atual = novo;
-  if (temDoc) {
-    try { localStorage.setItem(CHAVE, novo); } catch { /* modo privado: vale só até recarregar */ }
-    aplicar();
+export function setLanguage(next) {
+  if (!valid(next) || next === current) return;
+  current = next;
+  if (hasDoc) {
+    try { localStorage.setItem(KEY, next); } catch { /* private mode: lasts until reload */ }
+    apply();
   }
-  ouvintes.forEach(fn => fn(novo));
+  listeners.forEach(fn => fn(next));
 }
 
-export const aoMudar = fn => { ouvintes.push(fn); };
+export const onChange = fn => { listeners.push(fn); };
 
-if (temDoc) {
+if (hasDoc) {
   document.addEventListener('click', ev => {
     const b = ev.target.closest('[data-lang]');
-    if (b) definir(b.dataset.lang);
+    if (b) setLanguage(b.dataset.lang);
   });
-  aplicar();
+  apply();
   document.documentElement.classList.remove('i18n-pendente');
 }
