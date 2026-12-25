@@ -31,13 +31,36 @@ const save = () => { try { localStorage.setItem(STORAGE, JSON.stringify({ s, qui
 
 const asset = () => { const a = panel.ativos.find(a => a.t === s.ticker); return s.price ? { ...a, preco: s.price } : a; };
 const volOf = a => (s.shock ? a.vol : a.vol_sem) * (1 + VOL_PREMIUM);
-// monthly expiries (third Friday) just before and just after the target date
+// Easter Sunday (anonymous Gregorian algorithm), at noon UTC like every date here
+function easter(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return Date.UTC(y, month - 1, day, 12);
+}
+// Days without a B3 session: national holidays plus Dec 24 and Dec 31
+const FIXED_HOLIDAYS = [101, 421, 501, 907, 1012, 1102, 1115, 1120, 1224, 1225, 1231];
+const EASTER_HOLIDAYS = [-48, -47, -2, 60]; // Carnival Monday and Tuesday, Good Friday, Corpus Christi
+function noSession(d) {
+  if (d.getUTCDay() === 0 || d.getUTCDay() === 6) return true;
+  if (FIXED_HOLIDAYS.includes((d.getUTCMonth() + 1) * 100 + d.getUTCDate())) return true;
+  const e = easter(d.getUTCFullYear());
+  return EASTER_HOLIDAYS.some(k => e + k * 864e5 === +d);
+}
+// B3 stock options expire on the third Friday of the month, or on the previous session when there is no trading that day
+function monthlyExpiry(y, month) {
+  const d = new Date(Date.UTC(y, month, 1, 12));
+  d.setUTCDate(15 + (12 - d.getUTCDay()) % 7);
+  while (noSession(d)) d.setUTCDate(d.getUTCDate() - 1);
+  return d;
+}
+// Monthly series still open, nearest to the target date first. The model prices n sessions; the series is the real date.
 function series(n) {
   const target = Date.parse(panel.data_base + 'T12:00:00Z') + n * 365 / YEAR * 864e5, d0 = new Date(target);
-  const v = [-1, 0, 1].map(k => { const d = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + k, 1, 12)); d.setUTCDate(15 + (12 - d.getUTCDay()) % 7); return d; });
-  return [v.filter(d => d <= target).at(-1), v.find(d => d > target)].filter(d => d && d > Date.now()).map(date);
+  let v = [-1, 0, 1, 2].map(k => monthlyExpiry(d0.getUTCFullYear(), d0.getUTCMonth() + k)).filter(d => d > Date.now());
+  if (!v.length) { const now = new Date(); v = [0, 1].map(k => monthlyExpiry(now.getUTCFullYear(), now.getUTCMonth() + k)).filter(d => d > Date.now()); }
+  return v.sort((a, b) => Math.abs(a - target) - Math.abs(b - target)).slice(0, 2).map(date);
 }
-const expiry = n => date(new Date(Date.parse(panel.data_base + 'T12:00:00Z') + n * 365 / YEAR * 864e5));
 
 /* ---------- Build ---------- */
 
@@ -69,11 +92,15 @@ const lossText = c => (Math.abs(c.loss) < 0.0005 ? pct(0, 0) : pct(c.loss));
 const gainText = c => (c.lim.max === Infinity ? t('montar.semTeto') : pct(c.lim.max));
 const isZero = x => Math.abs(x) < 1e-6;
 
+// Sample rules. What weighs is whether the trade opens a new exposure to the stock: a covered call and a
+// cash-secured put carry the same risk (put-call parity), but in the covered call the client already holds the stock.
 function suitability(a, c) {
   const l = [], k = c.k, risk = k === 'trava_alta' ? c.net * c.base : k === 'capital_protegido' ? 0 : s.amount, share = risk / s.wealth;
+  const newExposure = c.m.base === 'cash' ? k === 'put_vendida' : usesCash();
   if (s.profile === 'conservador') l.push(['nao', t(usesCash() ? 'adequacao.conservadorCaixa' : 'adequacao.conservadorAcao')]);
-  else if (s.profile === 'moderado' && k === 'put_vendida') l.push(['nao', t('adequacao.moderadoPut')]);
+  else if (s.profile === 'moderado' && newExposure && c.loss < -0.5) l.push(['nao', t('adequacao.moderadoNova') + (k === 'put_vendida' ? ' ' + t('adequacao.moderadoParidade') : '')]);
   else if (s.profile === 'moderado' && k === 'fence') l.push(['', t('adequacao.moderadoFence')]);
+  else if (s.profile === 'moderado' && k === 'venda_coberta') l.push(['ok', t('adequacao.moderadoCoberta')]);
   else l.push(['ok', t('adequacao.compativel', { perfil: t('perfis.' + s.profile) })]);
   if (s.amount > s.wealth) l.push(['nao', t('adequacao.maiorQuePatrimonio')]);
   else if (share > 0.2) l.push(['nao', t('adequacao.concentracao', { fr: pct(share, 0) })]);
@@ -90,8 +117,8 @@ function draw() {
   if (!c) { $('mesa').innerHTML = $('pior').innerHTML = ''; $('cena').innerHTML = `${tabs}<p class="espera">${t('montar.naoFecha')}</p>`; repaint = () => {}; return; }
   const { m, n, rate, vol, q, base, lim, net, cdi } = c, g = greeks(m, vol, rate, n), cash = m.base === 'cash';
   const strike = (kind, qty) => { const l = m.legs.find(l => l.kind === kind && l.qty === qty); return l && brl(l.k * a.preco, 2); };
-  const ctx = { t: a.t, venc: expiry(n), kCall: strike('call', -1), kPut: strike('put', 1) || strike('put', -1), kPiso: strike('put', -1) };
-  const L = Math.min(0.5, Math.max(0.25, 1.6 * vol * Math.sqrt(n / YEAR))), sr = series(n);
+  const sr = series(n), ctx = { t: a.t, venc: sr[0], kCall: strike('call', -1), kPut: strike('put', 1) || strike('put', -1), kPiso: strike('put', -1) };
+  const L = Math.min(0.5, Math.max(0.25, 1.6 * vol * Math.sqrt(n / YEAR)));
   s.point = Math.max(-L, Math.min(L, s.point));
   const peers = keys.filter(k => (['trava_alta', 'put_vendida', 'capital_protegido'].includes(k)) === cash).map(k => compute(k, a)).filter(Boolean);
 
@@ -125,7 +152,7 @@ function draw() {
     <table style="margin-top:20px"><thead><tr><th>${t('montar.colPerna')}</th><th>${t('montar.colStrike')}</th><th class="so-largo">${t('montar.colQtd')}</th><th>${t('montar.colPremio')}</th><th>${t('montar.colTotal')}</th></tr></thead><tbody>
     ${m.legs.map(l => { const u = premium(l, vol, rate, n) * a.preco; return `<tr><td>${t(l.qty > 0 ? 'montar.compra' : 'montar.venda', { tipo: l.kind })}</td><td>${num(l.k * a.preco, 2)}</td><td class="so-largo">${num(q)}</td><td>${num(Math.abs(u), 2)}</td><td>${brl(-u * q)}</td></tr>`; }).join('')}
     </tbody></table>
-    <p class="nota" style="margin-top:14px">${t(cash ? 'montar.sobreRef' : 'montar.sobreCarteira', { q: num(q) })} ${t('montar.vencimento', { venc: ctx.venc })} ${t('montar.premioModelo', { custo: pct(COST, 0) })} ${sr.length > 1 ? t('montar.series', { a: sr[0], b: sr[1] }) : t('montar.serie', { a: sr[0] })}</p>
+    <p class="nota" style="margin-top:14px">${t(cash ? 'montar.sobreRef' : 'montar.sobreCarteira', { q: num(q) })} ${t('montar.vencimento', { venc: ctx.venc, prazo: termOf(n) })}${sr.length > 1 ? ' ' + t('montar.outraSerie', { b: sr[1] }) : ''} ${t('montar.premioModelo', { custo: pct(COST, 0) })}</p>
     <div class="campos"><label>${t('montar.precoAcao')}<input id="preco" inputmode="decimal" value="${num(a.preco, 2)}"></label><label>${t('montar.volImplicita')}<input id="vol" inputmode="decimal" value="${num(vol * 100, 1)}"></label></div>
     <p class="nota">${t('montar.precoDe', { data: dmy(panel.data_base) })}${s.vol ? '' : s.shock ? t('montar.volCom') : t('montar.volSem', { v: pct(a.vol * (1 + VOL_PREMIUM), 0) })}</p>
     ${s.vol || s.price ? `<button type="button" class="texto-link" id="volta">${t('montar.voltar')}</button>` : `<button type="button" class="texto-link" id="choque">${t(s.shock ? 'montar.tirar' : 'montar.incluir')}</button>`}
@@ -250,6 +277,10 @@ function wire() {
 
 /* ---------- Study ---------- */
 
+// Ibovespa on Oct 26, 2026: close of 176,608 against 205,083 points (^BVSP series on Yahoo Finance). The index
+// is not in the site data; BOVA11, which is, fell 14.5% that day.
+const IBOV_SHOCK = 0.1388;
+
 // an interval counts as below zero only if its upper end still reads below zero at one decimal
 const below = ci => ci.ate < -0.0005;
 const NAME = k => (k === 'acao' ? t('estudo.soAcao') : STRUCTURES[k].nome);
@@ -276,8 +307,8 @@ function drawStudy() {
   const tz = term(studyTerm), ci = p.ic_venda_coberta, ciYear = p.ic_venda_coberta_ano, highVol = c.vol_mais_50.piores;
   $('v-estudo').innerHTML = `
   <div class="noite"><div class="largura sec duas meio" style="align-items:center"><div>
-    <h2 class="t1">${t('estudo.choqueTitulo', { collar: pct(-c.piores.collar), fence: pct(-c.piores.fence) })}</h2>
-    <p style="margin-top:22px">${t('estudo.choqueTexto', { queda: pct(0.1388, 2), acoes: c.acoes, data: dmy(c.montagem), venc: dmy(c.vencimento) })}</p>
+    <h1 class="t1">${t('estudo.choqueTitulo', { collar: pct(-c.piores.collar), fence: pct(-c.piores.fence) })}</h1>
+    <p style="margin-top:22px">${t('estudo.choqueTexto', { queda: pct(IBOV_SHOCK, 2), acoes: c.acoes, data: dmy(c.montagem), venc: dmy(c.vencimento) })}</p>
     <p>${t('estudo.choqueVol', { v0: pct(c.vol_montagem, 0), v1: pct(c.vol_choque, 0), collar: pct(-highVol.collar), fence: pct(-highVol.fence) })}</p>
     <p>${t('estudo.choqueFence', { acao: pct(c.medias.acao), collar: pct(c.medias.collar) })}</p>
   </div><div class="barras">${ks.map(k => { const v = Math.min(0, c.piores[k]); return `<div class="barra ${k === 'collar' ? 'd' : k === 'fence' ? 'r' : ''}"><span>${NAME(k)}</span><div class="trilho"><i style="left:0;width:${v / worstShock * 100}%"></i></div><span class="v">${pct(v)}</span></div>`; }).join('')}</div></div></div>
@@ -300,7 +331,7 @@ function drawStudy() {
   ${againstMarket(p)}
   <div class="branca"><div class="largura sec"><div class="cabeca"><h2>${t('estudo.todasTitulo', { prazo: tz })}</h2>
       <p>${t('estudo.todasTexto', { prazo: tz, collar: pct(co.media), cdi: pct(p.cdi), de: points(p.ic_collar_cdi.de), ate: points(p.ic_collar_cdi.ate) })}</p></div>
-      <div class="scroll"><table><thead><tr><th>${tz}</th><th>${t('estudo.colMedia')}</th><th>${t('estudo.colMediana')}</th><th>${t('estudo.colPositivo')}</th><th>${t('estudo.colGanhou')}</th><th>${t('estudo.colP5')}</th><th>${t('estudo.colPior')}</th><th>${t('estudo.colSharpe')}</th></tr></thead><tbody>
+      <div class="scroll" tabindex="0" role="region" aria-label="${t('estudo.todasRotulo', { prazo: tz })}"><table><thead><tr><th>${tz}</th><th>${t('estudo.colMedia')}</th><th>${t('estudo.colMediana')}</th><th>${t('estudo.colPositivo')}</th><th>${t('estudo.colGanhou')}</th><th>${t('estudo.colP5')}</th><th>${t('estudo.colPior')}</th><th>${t('estudo.colSharpe')}</th></tr></thead><tbody>
       ${ks.map(k => { const q = p.estruturas[k]; return `<tr><td>${NAME(k)}</td><td>${pct(q.media)}</td><td>${pct(q.mediana)}</td><td>${pct(q.positivo, 0)}</td><td>${k === 'acao' ? '–' : pct(q.venceu_acao, 0)}</td><td>${pct(q.p5)}</td><td>${pct(q.pior)}</td><td>${num(q.sharpe, 2)}</td></tr>`; }).join('')}
       </tbody></table></div>
       <p class="nota" style="margin-top:16px">${t('estudo.todasNota', { v: pct(p.estruturas.capital_protegido.nao_montou, 0) })}</p>
@@ -318,7 +349,7 @@ function drawQuiz() {
   let html;
   if (i >= CASES.length) {
     const review = CASES.filter((_, j) => score(r[j]) < 2);
-    html = `<h2 class="t1">${t('treino.placar', { pontos: r.reduce((acc, x) => acc + score(x), 0), total: CASES.length * 2 })}</h2>${steps}<p>${t('treino.vale')}</p>
+    html = `<h1 class="t1">${t('treino.placar', { pontos: r.reduce((acc, x) => acc + score(x), 0), total: CASES.length * 2 })}</h1>${steps}<p>${t('treino.vale')}</p>
     ${review.length ? `<h2>${t('treino.rever')}</h2><ul>${review.map(c => `<li>${esc(c.titulo)}</li>`).join('')}</ul>` : `<p>${t('treino.semErro')}</p>`}
     <div class="acoes"><button type="button" class="botao" data-a="zerar">${t('treino.recomecar')}</button></div>`;
   } else {
@@ -328,7 +359,7 @@ function drawQuiz() {
       const tag = !done ? '' : o.ok ? t(mine ? 'treino.suaMelhor' : 'treino.melhor') : mine ? t('treino.sua') : '';
       return `<button type="button" data-${kind}="${j}" class="${cls}" ${done ? 'disabled' : ''}>${tag ? `<span class="tag">${tag}</span>` : ''}${esc(o.texto || ACTIONS[o.id] || STRUCTURES[o.id].nome)}${done ? `<small>${esc(o.por)}</small>` : ''}</button>`;
     }).join('')}</div>`;
-    html = `<p class="nota">${t('treino.caso', { i: i + 1, n: CASES.length })}</p><h2 class="t1">${esc(c.titulo)}</h2>${steps}<p class="caso"><strong>${esc(c.quem)}.</strong> ${esc(c.texto)}</p>
+    html = `<p class="nota">${t('treino.caso', { i: i + 1, n: CASES.length })}</p><h1 class="t1">${esc(c.titulo)}</h1>${steps}<p class="caso"><strong>${esc(c.quem)}.</strong> ${esc(c.texto)}</p>
     <h2>${t('treino.decisao')}</h2>${list(c.opcoes, 'o', x.o)}
     ${x.o != null ? `<h2>${t('treino.explicar')}</h2>${list(c.falas, 'f', x.f)}` : ''}
     ${x.f != null ? `<div class="acoes"><button type="button" class="botao" data-a="proximo">${t(i + 1 < CASES.length ? 'treino.proximo' : 'treino.resultado')}</button><button type="button" class="botao linha" data-a="abrir">${t('treino.abrir')}</button></div>` : ''}`;

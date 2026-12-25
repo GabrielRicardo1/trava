@@ -34,7 +34,7 @@ export default {
     titulo: 'How much can this trade lose?',
     cliente: 'A client rated',
     com: ', with',
-    patrimonio: 'in assets,',
+    patrimonio: 'in investable assets,',
     tem: 'holds',
     separou: 'has set aside',
     em: 'in',
@@ -42,7 +42,7 @@ export default {
     quer: 'and wants to',
     por: 'for',
     rotuloPerfil: 'Risk profile',
-    rotuloPatrimonio: 'Total assets in BRL',
+    rotuloPatrimonio: 'Investable assets in BRL',
     rotuloValor: 'Trade amount in BRL',
     rotuloAtivo: 'Asset',
     rotuloObjetivo: 'Goal',
@@ -58,7 +58,7 @@ export default {
     estrutura: 'Structure',
     naoFecha: 'At this volatility, the interest for the period does not pay for the option, so the structure cannot be set up.',
     titulo: '{nome} on {t}',
-    rotuloGrafico: 'Payoff at maturity by stock price',
+    rotuloGrafico: 'Payoff at expiry by stock price',
     piorCaso: 'Worst case',
     ganhoMax: 'Maximum gain',
     acompanhaAlta: 'follows the upside',
@@ -77,7 +77,7 @@ export default {
     seCair: 'If it falls 20%',
     soAcaoValor: '{v}. Stock alone: {acao}',
     emJogo: 'At stake',
-    doPatrimonio: 'of total assets: {q} shares, {v}',
+    doPatrimonio: 'of investable assets: {q} shares, {v}',
     comparar: 'Compare with the others',
     colEstrutura: 'Structure',
     colPerda: 'Max. loss',
@@ -99,10 +99,9 @@ export default {
     venda: 'Sell {tipo}',
     sobreRef: 'Based on {q} reference shares, with the cash earning CDI.',
     sobreCarteira: 'Based on {q} shares held.',
-    vencimento: 'Maturity around {venc}.',
+    vencimento: 'Expiry on the {venc} monthly series, the closest to the {prazo} term.',
+    outraSerie: 'The other nearby series is {b}.',
     premioModelo: 'Model premium, with a {custo} cost per leg.',
-    series: 'Nearest monthly series: {a} and {b}.',
-    serie: 'Nearest monthly series: {a}.',
     precoAcao: 'Stock price',
     volImplicita: 'Implied vol, % p.a.',
     precoDe: 'Price as of {data}. Replace both with what you see in the order book.',
@@ -140,12 +139,14 @@ export default {
   },
   adequacao: {
     conservadorCaixa: 'Conservative profile: derivatives are off the table. That calls for a different conversation.',
-    conservadorAcao: 'A conservative profile holding stocks is already outside its suitability range. Before structuring anything, talk about reducing the position.',
-    moderadoPut: 'Moderate profile: the possible loss is close to the full amount. Outside the profile.',
+    conservadorAcao: 'A conservative profile holding stocks may be outside its suitability range; check the institution’s suitability policy. Before structuring anything, talk about the size of the position.',
+    moderadoNova: 'Moderate profile: the trade opens a new exposure to the stock, with a possible loss close to the full amount. Under the site’s sample rules, it falls outside the profile.',
+    moderadoParidade: 'A covered call carries the same risk, but there the stock is already in the portfolio.',
+    moderadoCoberta: 'Fits the moderate profile under the site’s sample rules: the maximum loss is that of the stock the client already holds, and the covered call does not add to that exposure.',
     moderadoFence: 'Moderate profile: only if the loss below the floor is explained in BRL.',
     compativel: 'Fits the {perfil} profile under the site’s sample rules.',
-    maiorQuePatrimonio: 'The trade amount is larger than total assets. Check the numbers.',
-    concentracao: '{fr} of total assets in a single name. The structure does not fix the concentration.',
+    maiorQuePatrimonio: 'The trade amount is larger than investable assets. Check the numbers.',
+    concentracao: '{fr} of investable assets in a single name. The structure does not fix the concentration.',
     liquidez: '{t} trades {v} million a day. Its options may be illiquid: check the order book.',
     lote: 'This amount does not cover a lot of 100 shares ({v}).',
   },
@@ -181,6 +182,7 @@ export default {
     padraoSite: ', the site default',
     sensNota: 'Dotted line: average for just holding the stock, {v}.',
     todasTitulo: 'All structures over {prazo}',
+    todasRotulo: 'Table of all structures over {prazo}, scrolls sideways',
     todasTexto: 'On average over {prazo}, the collar returned {collar} and CDI {cdi}. The gap could be chance (from {de} to {ate}), but there is no sign of a gain over fixed income. A collar suits someone who already owns the stock and has a reason, with a date, to hedge.',
     colMedia: 'Mean',
     colMediana: 'Median',
@@ -214,19 +216,19 @@ export default {
     premioTitulo: 'Option premiums come from a model calibrated to the market',
     premio: `<p>Each premium comes from Black-Scholes, with vol calibrated to the traded premiums that B3 publishes in COTAHIST. The comparison is on the Study screen. Four choices weigh on the result:</p>
     <ul>
-      <li><strong>Volatility.</strong> Average of 3-month and 12-month realized volatility, with no add-on. Across 1.14 million options traded from 2015 to 2026, the ratio of at-the-money implied vol to that average ranged from 0.975 to 1.005, depending on the term, and changed a lot from one year to the next. The first version of the site assumed 10% above. The Study shows how the conclusion changes with that add-on.</li>
+      <li><strong>Volatility.</strong> Average of 3-month and 12-month realized volatility, with no add-on. Across 1.14 million options traded from 2015 to 2026, the ratio of at-the-money implied vol to that average ranged from 0.975 to 1.005, depending on the term, and changed a lot from one year to the next. Implied vol comes from each option’s last trade of the day in COTAHIST, which does not always happen at the same time as the stock’s close. That timing mismatch may explain part of why, from 2015 to 2021, implied vol came in between 3% and 18% below realized in every year. The first version of the site assumed 10% above. The Study shows how the conclusion changes with that add-on.</li>
       <li><strong>Smile.</strong> Out-of-the-money puts get more expensive and calls cheaper: 0.6 of relative vol per unit of ln(S/K). In the market, the put side is steeper than that.</li>
       <li><strong>Cost.</strong> Each leg pays 4% of the premium, standing in for half the bid-ask spread. Brokerage, exchange fees and taxes are left out.</li>
       <li><strong>Dividends.</strong> On B3 the strike is adjusted for cash distributions. That is why the backtest uses the stock’s total return and the model does not discount dividends. Taxation of JCP (interest on equity) is not included.</li>
     </ul>`,
     volTitulo: 'Today’s vol leaves out Oct 26',
-    vol: '<p>A single session, Oct 26, 2026, would take BBAS3’s vol from 43% to 68%. The market does not price a shock like that into every quarter ahead. On the Build screen it is left out by default and comes back with one tap. In the Study, vol is always what was known on the day, with nothing removed.</p>',
+    vol: '<p>A single session, Oct 26, 2026, would take BBAS3’s vol from 43% to 68%. The market does not price a shock like that into every quarter ahead. On the Build screen it is left out by default and comes back with one tap. In the Study, vol is always what was known on the day, with nothing removed.</p><p>The 13.88% drop in the Ibovespa that day is the index’s, from 205,083 to 176,608 points at the close, per the ^BVSP series on Yahoo Finance. The index is not in the site data. BOVA11, which is, fell 14.5% in the same session.</p>',
     testeTitulo: 'What the backtest does not see',
     teste: `<ul>
       <li>The stocks were picked because they are liquid today. Those that went bust or were delisted are not here, and that favors the stock and the short put.</li>
       <li>Windows overlap at the 3- and 6-month terms, and stocks fall together. That is why the intervals resample whole quarters (half-years, at the 6-month term), with all stocks inside. At the 3-month term that comes to 46 blocks, rather than 9,863 observations.</li>
       <li>Many stocks do not have liquid options. The screen warns you when the stock trades less than R$ 100 million a day. In practice, the strike is one from the listed grid and the price is the one in the order book.</li>
-      <li>Everything is held to maturity, with no buyback, rolling or early exercise. The exception is the Oct 26 shock, where positions are marked with the model before expiry.</li>
+      <li>Everything is held to expiry, with no buyback, rolling or early exercise. The exception is the Oct 26 shock, where positions are marked with the model before expiry.</li>
     </ul>`,
     adequacaoTitulo: 'Suitability',
     adequacao: '<p>The rules on screen are a teaching example rather than any institution’s policy. In practice, the brokerage’s suitability policy applies, under CVM Resolution 30/2021.</p>',
@@ -240,7 +242,7 @@ export default {
       abertura: 'You already own {t}. The idea is to collect an amount now in exchange for committing to sell the shares if they go above {kCall} by {venc}.',
       abre: 'the upside above the strike. If the stock soars, the shares are called away at the agreed price',
       risco: 'The downside is still yours. The premium only cushions the start of the fall.',
-      perguntas: ['If the shares are sold at that price, will you be satisfied or will you regret it?', 'Do you need this money before maturity?', 'What is your average cost? Selling may trigger taxes.'],
+      perguntas: ['If the shares are sold at that price, will you be satisfied or will you regret it?', 'Do you need this money before expiry?', 'What is your average cost? Selling may trigger taxes.'],
       objecao: ['What if the stock rallies hard?', 'You gain up to the strike plus the premium and stop there. If that bothers you, this trade is not for you, and it is better to know now.'],
     },
     put_protetora: {
@@ -256,7 +258,7 @@ export default {
       abertura: 'Until {venc}, your {t} shares get a floor at {kPut} and a cap at {kCall}. The cap pays for the floor, so no money comes out of your pocket to set it up.',
       abre: 'everything above the cap',
       risco: 'Zero cost does not mean free: you pay with the upside you give up.',
-      perguntas: ['If the stock rallies hard and you stop at the cap, will you regret it?', 'What do you plan to do with these shares at maturity?', 'Will you need to sell before then?'],
+      perguntas: ['If the stock rallies hard and you stop at the cap, will you regret it?', 'What do you plan to do with these shares at expiry?', 'Will you need to sell before then?'],
       objecao: ['If it is zero cost, how do you make money?', 'There is brokerage and the bid-ask spread on the options, and that is already built into the cap. I will show you the amount before you decide.'],
     },
     fence: {
@@ -268,27 +270,27 @@ export default {
       objecao: ['But wasn’t I protected?', 'Between the two prices, yes. Below the floor, no. That is why I show you this scenario up front, in BRL.'],
     },
     trava_alta: {
-      nome: 'Bull call spread', outro: 'call spread', linha: 'Pays little, gains up to 110%, loses only the premium.',
-      abertura: 'Instead of buying {t}, you pay a small amount to take part in the upside up to {kCall}, with maturity on {venc}. The rest of the money keeps earning CDI.',
+      nome: 'Bull call spread', outro: 'call spread', linha: 'Pays little, takes part in the upside up to 110% of the price and loses at most the premium.',
+      abertura: 'Instead of buying {t}, you pay a small amount to take part in the upside up to {kCall}, with expiry on {venc}. The rest of the money keeps earning CDI.',
       abre: 'the upside above the cap and the dividends',
       risco: 'If the stock stays flat or falls, the premium paid goes to zero. That is the most common loss with this structure.',
-      perguntas: ['Why do you think it will rise by that date?', 'Would losing 100% of the premium change anything in your life?', 'What if the rally comes after maturity?'],
-      objecao: ['Why not just buy the stock?', 'If you buy it, you put the whole amount at risk with no deadline. Here the risk is the premium, but your view has to play out by maturity.'],
+      perguntas: ['Why do you think it will rise by that date?', 'Would losing 100% of the premium change anything in your life?', 'What if the rally comes after expiry?'],
+      objecao: ['Why not just buy the stock?', 'If you buy it, you put the whole amount at risk with no deadline. Here the risk is the premium, but your view has to play out by expiry.'],
     },
     put_vendida: {
       nome: 'Cash-secured put', outro: 'buying at a discount', linha: 'Collects a premium and commits to buying at 95%.',
       abertura: 'You want {t} at a lower price. You collect a premium now and, if on {venc} it is below {kPut}, you buy at that price. The money stays set aside, earning interest.',
       abre: 'the upside. If the stock rises, you keep the premium but not the stock',
       risco: 'This is a commitment to buy. If the stock falls 40%, you still buy at 95%.',
-      perguntas: ['Do you really want to own this company?', 'Is the money set aside, with no other use until maturity?', 'If it falls 30%, will you be comfortable buying at the agreed price?'],
+      perguntas: ['Do you really want to own this company?', 'Is the money set aside, with no other use until expiry?', 'If it falls 30%, will you be comfortable buying at the agreed price?'],
       objecao: ['So it is easy money?', 'No. You win a little many times and lose a lot now and then. It only makes sense on a stock you would buy anyway.'],
     },
     capital_protegido: {
       nome: 'Principal-protected structure', outro: 'interest funds the upside', linha: 'Returns the principal and takes part in the upside up to a cap.',
       abertura: 'The money stays in fixed income and only the interest buys the chance of upside in {t}, up to {kCall}. In the worst case, on {venc}, you get back the amount invested.',
       abre: 'the CDI for the period. If the stock does not rise, you get the same amount back, with no return',
-      risco: 'The protection is nominal and only holds at maturity. Breaking even, at these rates, means losing to CDI.',
-      perguntas: ['Can you leave the money untouched until maturity?', 'Would ending with no return at all bother you?', 'Do you already invest in stocks, or would this be the first time?'],
+      risco: 'The protection is nominal and only holds at expiry. Breaking even, at these rates, means losing to CDI.',
+      perguntas: ['Can you leave the money untouched until expiry?', 'Would ending with no return at all bother you?', 'Do you already invest in stocks, or would this be the first time?'],
       objecao: ['So there is no risk?', 'There is: earning nothing while CDI pays, the credit risk of the fixed income issuer, and needing to get out early.'],
     },
   },
@@ -301,7 +303,7 @@ export default {
   casos: [
     {
       titulo: 'Half her savings in one stock', quem: 'Marta, 58, moderate',
-      texto: 'She has R$ 400,000 in VALE3, out of R$ 900,000 in total assets. She does not want to sell now, but she has been losing sleep since October 26. She does not want to put up any cash and says she would be happy with a modest gain.',
+      texto: 'She has R$ 400,000 in VALE3, out of R$ 900,000 in investable assets. She does not want to sell now, but she has been losing sleep since the market crash on October 26. She does not want to put up any cash and says she would be happy with a modest gain.',
       opcoes: [
         'A defined floor, no cash outlay, and she has already said she accepts a cap. The 44% concentration is still an issue: the collar buys time without solving it.',
         'The cap is better, but the protection disappears in a large drop, which is exactly what she fears.',
@@ -310,7 +312,7 @@ export default {
       ],
       falas: [
         { texto: '“Marta, I set up zero-cost protection for you. There is nothing to lose.”', por: 'There is: the upside above the cap and up to a 5% drop. “Nothing to lose” turns into a complaint.' },
-        { texto: '“Your maximum loss is 5% until maturity. In exchange, if Vale soars, your gain stops at the cap. Does that deal let you sleep at night?”', por: 'It shows the worst case and what she gives up, and hands the decision back to her.' },
+        { texto: '“Your maximum loss is 5% until expiry. In exchange, if Vale soars, your gain stops at the cap. Does that deal let you sleep at night?”', por: 'It shows the worst case and what she gives up, and hands the decision back to her.' },
         { texto: '“After the election, everyone is doing collars.”', por: 'What others do is not a suitability argument.' },
       ],
     },
@@ -340,7 +342,7 @@ export default {
       ],
       falas: [
         { texto: '“You get the premium no matter what.”', por: 'A half-truth. It leaves out that she may be forced to buy well above the market.' },
-        { texto: '“It is like leaving a buy order, except you get paid for it.”', por: 'Almost. The order can be canceled at any time; the short put is an obligation until maturity or until it is bought back.' },
+        { texto: '“It is like leaving a buy order, except you get paid for it.”', por: 'Almost. The order can be canceled at any time; the short put is an obligation until expiry or until it is bought back.' },
         { texto: '“If in three months it is below the strike, you are required to buy at that price, even if the market is much lower. Do you still want it?”', por: 'It talks about the obligation and tests her conviction against the worst case.' },
       ],
     },
@@ -349,7 +351,7 @@ export default {
       texto: 'He heard about bull call spreads and wants to use the R$ 30,000 he has. It is all he has saved, and he is worried about losing his job.',
       opcoes: [
         'The premium can go to zero, and this money has another purpose.',
-        'The principal comes back, but only at maturity. An emergency fund has to be available tomorrow.',
+        'The principal comes back, but only at expiry. An emergency fund has to be available tomorrow.',
         'An emergency fund belongs somewhere with daily liquidity. Here the best trade is no trade.',
         'It ties up all his cash as collateral.',
       ],
@@ -385,7 +387,7 @@ export default {
       ],
       falas: [
         { texto: '“If it rises 10%, you make several times what you put in.”', por: 'It sells the best case. The most common outcome is a different one.' },
-        { texto: '“The most you can lose is the premium, and that happens if the stock stays flat or falls. Being right after maturity does not count. Can you afford that amount?”', por: 'It covers the maximum loss, the flat scenario and the deadline.' },
+        { texto: '“The most you can lose is the premium, and that happens if the stock stays flat or falls. Being right after expiry does not count. Can you afford that amount?”', por: 'It covers the maximum loss, the flat scenario and the deadline.' },
         { texto: '“It is safer than buying the stock.”', por: 'You lose less in BRL, but it is much easier to lose 100% of what you paid.' },
       ],
     },
@@ -400,7 +402,7 @@ export default {
       ],
       falas: [
         { texto: '“Good idea, there is always room for a little improvement.”', por: 'Not in this case. Agreeing to please the client costs the client money.' },
-        { texto: '“Your collar is doing what we agreed: the floor and the cap still hold. Switching now just means paying costs again. The real decision comes at maturity.”', por: 'It explains why to wait and points to when there really is something to decide.' },
+        { texto: '“Your collar is doing what we agreed: the floor and the cap still hold. Switching now just means paying costs again. The real decision comes at expiry.”', por: 'It explains why to wait and points to when there really is something to decide.' },
         { texto: '“Relax and leave it alone.”', por: 'The conclusion is right, but the reason is missing. Without it, the doubt comes back the following week.' },
       ],
     },
@@ -423,7 +425,7 @@ export default {
       titulo: 'First time in the stock market', quem: 'Lúcia, 41, moderate',
       texto: 'A R$ 150,000 CDB has matured and she does not need the money for six months. She wants exposure to the stock market, but will not accept getting back less than she invested.',
       opcoes: [
-        'The principal comes back at maturity and the interest pays for the chance of upside.',
+        'The principal comes back at expiry and the interest pays for the chance of upside.',
         'It is borderline: today the interest almost covers the premium. If the option gets more expensive, the principal shrinks. The principal-protected structure locks this in at setup.',
         'A large loss is possible in a drop. It is the opposite of what she asked for.',
         'She would have to buy the index, and the floor still allows a 5% loss.',

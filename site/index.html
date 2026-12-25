@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title data-i18n="meta.titulo">Trava: bancada de renda variável</title>
+<title data-i18n="meta.titulo">Trava: bancada de opções sobre ações</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>(function(){var m={en:"en",pt:"pt-BR","pt-br":"pt-BR"},q=null,l=null;try{q=m[(new URLSearchParams(location.search).get("lang")||"").toLowerCase()]||null}catch(e){}try{if(q)localStorage.setItem("lang",q);l=localStorage.getItem("lang")}catch(e){}if((q||l)==="en"){document.documentElement.lang="en";document.documentElement.classList.add("i18n-pendente");setTimeout(function(){document.documentElement.classList.remove("i18n-pendente")},3000)}})()</script>
 <meta name="description" content="Monta operações estruturadas com ações da B3, testa no histórico e prepara a conversa com o cliente.">
@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:locale:alternate" content="en_US">
-<meta property="og:title" content="Trava: bancada de renda variável">
+<meta property="og:title" content="Trava: bancada de opções sobre ações">
 <meta property="og:description" content="Sete operações estruturadas com ações da B3: perda máxima, teste histórico desde 2015 e casos sobre adequação ao perfil.">
 <meta property="og:url" content="https://gabrielricardo1.github.io/trava/">
 <meta property="og:image" content="https://gabrielricardo1.github.io/og/trava.png">
@@ -60,7 +60,7 @@
 
 <section id="v-metodo" hidden>
   <div class="largura abre">
-    <h2 class="t1" data-i18n="metodo.titulo">Método e limites</h2>
+    <h1 class="t1" data-i18n="metodo.titulo">Método e limites</h1>
   </div>
   <div class="largura metodo">
     <h2 data-i18n="metodo.origemTitulo">De onde vêm os números</h2>
@@ -69,14 +69,14 @@
     <h2 data-i18n="metodo.premioTitulo">O prêmio das opções é de modelo, calibrado pelo mercado</h2>
     <div data-i18n-html="metodo.premio"><p>Cada prêmio sai de Black-Scholes, com a vol calibrada pelos prêmios negociados que a B3 publica no COTAHIST. A comparação está na tela Estudo. Quatro escolhas pesam no resultado:</p>
     <ul>
-      <li><strong>Volatilidade.</strong> Média da realizada em 3 e em 12 meses, sem adicional. Em 1,14 milhão de opções negociadas de 2015 a 2026, a razão entre a implícita no dinheiro e essa média ficou entre 0,975 e 1,005, conforme o prazo, e mudou bastante de um ano para outro. A primeira versão do site supunha 10% acima. O Estudo mostra como a conclusão muda com esse adicional.</li>
+      <li><strong>Volatilidade.</strong> Média da realizada em 3 e em 12 meses, sem adicional. Em 1,14 milhão de opções negociadas de 2015 a 2026, a razão entre a implícita no dinheiro e essa média ficou entre 0,975 e 1,005, conforme o prazo, e mudou bastante de um ano para outro. A implícita sai do último negócio do dia de cada opção no COTAHIST, que nem sempre acontece junto com o fechamento da ação. Esse descasamento de horário pode explicar parte do fato de, de 2015 a 2021, a implícita ter ficado entre 3% e 18% abaixo da realizada em todos os anos. A primeira versão do site supunha 10% acima. O Estudo mostra como a conclusão muda com esse adicional.</li>
       <li><strong>Sorriso.</strong> Puts fora do dinheiro ficam mais caras e calls, mais baratas: 0,6 de vol relativa por unidade de ln(S/K). No mercado, o lado das puts é mais inclinado que isso.</li>
       <li><strong>Custo.</strong> Cada perna paga 4% do prêmio, como metade da diferença entre compra e venda. Corretagem, emolumentos e imposto ficam de fora.</li>
       <li><strong>Dividendos.</strong> Na B3 o strike é ajustado pelo provento em dinheiro. Por isso o teste usa o retorno total da ação e o modelo não desconta dividendos. A tributação do JCP não entra.</li>
     </ul></div>
 
     <h2 data-i18n="metodo.volTitulo">A vol de hoje deixa o 26/10 de fora</h2>
-    <div data-i18n-html="metodo.vol"><p>Um único pregão, o de 26/10/2026, levaria a vol de BBAS3 de 43% para 68%. O mercado não projeta um choque desses para cada trimestre à frente. Na tela Montar, ele sai da conta por padrão e volta com um toque. No Estudo, a vol é sempre a que se conhecia no dia, sem retirar nada.</p></div>
+    <div data-i18n-html="metodo.vol"><p>Um único pregão, o de 26/10/2026, levaria a vol de BBAS3 de 43% para 68%. O mercado não projeta um choque desses para cada trimestre à frente. Na tela Montar, ele sai da conta por padrão e volta com um toque. No Estudo, a vol é sempre a que se conhecia no dia, sem retirar nada.</p><p>A queda de 13,88% do Ibovespa nesse dia é a do índice, de 205.083 para 176.608 pontos no fechamento, pela série ^BVSP do Yahoo Finance. O índice não está nos dados do site. O BOVA11, que está, caiu 14,5% no mesmo pregão.</p></div>
 
     <h2 data-i18n="metodo.testeTitulo">O que o teste histórico não vê</h2>
     <div data-i18n-html="metodo.teste"><ul>

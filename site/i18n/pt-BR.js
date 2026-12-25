@@ -3,7 +3,7 @@
 
 export default {
   meta: {
-    titulo: 'Trava: bancada de renda variável',
+    titulo: 'Trava: bancada de opções sobre ações',
     descricao: 'Monta operações estruturadas com ações da B3, testa no histórico e prepara a conversa com o cliente.',
   },
   topo: {
@@ -101,10 +101,9 @@ export default {
     venda: 'Venda de {tipo}',
     sobreRef: 'Sobre {q} ações de referência, com o caixa em CDI.',
     sobreCarteira: 'Sobre {q} ações em carteira.',
-    vencimento: 'Vencimento perto de {venc}.',
+    vencimento: 'Vencimento na série mensal de {venc}, a mais próxima do prazo de {prazo}.',
+    outraSerie: 'A outra série próxima é a de {b}.',
     premioModelo: 'Prêmio de modelo, com {custo} de custo por perna.',
-    series: 'Séries mensais próximas: {a} e {b}.',
-    serie: 'Série mensal mais próxima: {a}.',
     precoAcao: 'Preço da ação',
     volImplicita: 'Vol implícita, % a.a.',
     precoDe: 'Preço de {data}. Troque os dois pelo que você vê no book.',
@@ -142,8 +141,10 @@ export default {
   },
   adequacao: {
     conservadorCaixa: 'Perfil conservador: derivativo fica fora. A conversa é outra.',
-    conservadorAcao: 'Perfil conservador com ações já está desenquadrado. Antes de estruturar, fale em reduzir a posição.',
-    moderadoPut: 'Perfil moderado: a perda possível é perto do valor todo. Fora do perfil.',
+    conservadorAcao: 'Perfil conservador com ações em carteira pode estar desenquadrado; confira a política de suitability da instituição. Antes de estruturar, converse sobre o tamanho da posição.',
+    moderadoNova: 'Perfil moderado: a operação cria uma exposição nova à ação, com perda possível perto do valor todo. Pelas regras de exemplo do site, fica fora do perfil.',
+    moderadoParidade: 'Na venda coberta o risco é o mesmo, mas a ação já está na carteira.',
+    moderadoCoberta: 'Compatível com o perfil moderado, pelas regras de exemplo do site: a perda máxima é a da ação que o cliente já tem, e a venda coberta não aumenta essa exposição.',
     moderadoFence: 'Perfil moderado: só com a perda abaixo do piso explicada em reais.',
     compativel: 'Compatível com o perfil {perfil}, pelas regras de exemplo do site.',
     maiorQuePatrimonio: 'O valor da operação é maior que o patrimônio. Confira os números.',
@@ -171,7 +172,7 @@ export default {
     mediasTexto: '{n} montagens de {prazo} em {acoes} ações, desde 2015. Média quando a ação caiu mais de 10%, à esquerda, e quando subiu mais de 10%, à direita.',
     prazo: 'Prazo',
     vendaTitulo: 'A venda coberta ganha da ação com frequência, mas rende menos',
-    vendaTexto: 'Em {prazo}, ela bateu a ação em {v} das vezes. Na média rendeu {media}, contra {acao} da ação. As altas que ela entrega são poucas e grandes. Só entram ações líquidas hoje, o que favorece a ação nesta comparação.',
+    vendaTexto: 'Em {prazo}, ela bateu a ação em {v} das vezes. Na média rendeu {media}, contra {acao} da ação. As altas de que ela abre mão são poucas e grandes. Só entram ações líquidas hoje, o que favorece a ação nesta comparação.',
     vendaForaAcaso: 'A diferença de {d} ponto percentual não parece acaso, mas a margem é curta: o intervalo de 95% vai de {de} a {ate}, abaixo de zero, mas perto dele.',
     vendaAno: 'Sorteando anos inteiros, o intervalo vai de {de} a {ate} e continua abaixo. A conclusão vale dado o modelo de prêmio, cujo erro não entra no intervalo.',
     vendaAnoCruza: 'Sorteando anos inteiros, o intervalo vai de {de} a {ate} e já cruza o zero. A conclusão também depende do modelo de prêmio, cujo erro não entra no intervalo.',
@@ -183,6 +184,7 @@ export default {
     padraoSite: ', o padrão do site',
     sensNota: 'Linha pontilhada: média de só carregar a ação, {v}.',
     todasTitulo: 'Todas as estruturas em {prazo}',
+    todasRotulo: 'Tabela de todas as estruturas em {prazo}, com rolagem horizontal',
     todasTexto: 'Na média de {prazo}, o collar rendeu {collar} e o CDI, {cdi}. A diferença cabe no acaso (de {de} a {ate}), mas não há sinal de ganho sobre a renda fixa. Collar serve para quem já tem a ação e um motivo com data para se proteger.',
     colMedia: 'Média',
     colMediana: 'Mediana',
@@ -216,13 +218,13 @@ export default {
     premioTitulo: 'O prêmio das opções é de modelo, calibrado pelo mercado',
     premio: `<p>Cada prêmio sai de Black-Scholes, com a vol calibrada pelos prêmios negociados que a B3 publica no COTAHIST. A comparação está na tela Estudo. Quatro escolhas pesam no resultado:</p>
     <ul>
-      <li><strong>Volatilidade.</strong> Média da realizada em 3 e em 12 meses, sem adicional. Em 1,14 milhão de opções negociadas de 2015 a 2026, a razão entre a implícita no dinheiro e essa média ficou entre 0,975 e 1,005, conforme o prazo, e mudou bastante de um ano para outro. A primeira versão do site supunha 10% acima. O Estudo mostra como a conclusão muda com esse adicional.</li>
+      <li><strong>Volatilidade.</strong> Média da realizada em 3 e em 12 meses, sem adicional. Em 1,14 milhão de opções negociadas de 2015 a 2026, a razão entre a implícita no dinheiro e essa média ficou entre 0,975 e 1,005, conforme o prazo, e mudou bastante de um ano para outro. A implícita sai do último negócio do dia de cada opção no COTAHIST, que nem sempre acontece junto com o fechamento da ação. Esse descasamento de horário pode explicar parte do fato de, de 2015 a 2021, a implícita ter ficado entre 3% e 18% abaixo da realizada em todos os anos. A primeira versão do site supunha 10% acima. O Estudo mostra como a conclusão muda com esse adicional.</li>
       <li><strong>Sorriso.</strong> Puts fora do dinheiro ficam mais caras e calls, mais baratas: 0,6 de vol relativa por unidade de ln(S/K). No mercado, o lado das puts é mais inclinado que isso.</li>
       <li><strong>Custo.</strong> Cada perna paga 4% do prêmio, como metade da diferença entre compra e venda. Corretagem, emolumentos e imposto ficam de fora.</li>
       <li><strong>Dividendos.</strong> Na B3 o strike é ajustado pelo provento em dinheiro. Por isso o teste usa o retorno total da ação e o modelo não desconta dividendos. A tributação do JCP não entra.</li>
     </ul>`,
     volTitulo: 'A vol de hoje deixa o 26/10 de fora',
-    vol: '<p>Um único pregão, o de 26/10/2026, levaria a vol de BBAS3 de 43% para 68%. O mercado não projeta um choque desses para cada trimestre à frente. Na tela Montar, ele sai da conta por padrão e volta com um toque. No Estudo, a vol é sempre a que se conhecia no dia, sem retirar nada.</p>',
+    vol: '<p>Um único pregão, o de 26/10/2026, levaria a vol de BBAS3 de 43% para 68%. O mercado não projeta um choque desses para cada trimestre à frente. Na tela Montar, ele sai da conta por padrão e volta com um toque. No Estudo, a vol é sempre a que se conhecia no dia, sem retirar nada.</p><p>A queda de 13,88% do Ibovespa nesse dia é a do índice, de 205.083 para 176.608 pontos no fechamento, pela série ^BVSP do Yahoo Finance. O índice não está nos dados do site. O BOVA11, que está, caiu 14,5% no mesmo pregão.</p>',
     testeTitulo: 'O que o teste histórico não vê',
     teste: `<ul>
       <li>As ações foram escolhidas por serem líquidas hoje. As que quebraram ou saíram da bolsa não estão aqui, e isso favorece a ação e a venda de put.</li>
@@ -271,7 +273,7 @@ export default {
       objecao: ['Mas não estava protegido?', 'Entre os dois preços, sim. Abaixo do piso, não. É por isso que mostro esse cenário antes, em reais.'],
     },
     trava_alta: {
-      nome: 'Trava de alta', outro: 'call spread', linha: 'Paga pouco, ganha até 110%, perde só o prêmio.',
+      nome: 'Trava de alta', outro: 'call spread', linha: 'Paga pouco, participa da alta até 110% do preço e perde no máximo o prêmio.',
       abertura: 'Em vez de comprar {t}, você paga uma parcela pequena para participar da alta até {kCall}, com vencimento em {venc}. O resto do dinheiro fica rendendo CDI.',
       abre: 'da alta acima do teto e dos dividendos',
       risco: 'Se a ação ficar parada ou cair, o prêmio pago vai a zero. É a perda mais comum da estrutura.',
@@ -305,7 +307,7 @@ export default {
   casos: [
     {
       titulo: 'Metade da vida numa ação', quem: 'Marta, 58 anos, moderada',
-      texto: 'Tem R$ 400 mil em VALE3, de um patrimônio de R$ 900 mil. Não quer vender agora, mas perdeu o sono depois de 26 de outubro. Não quer tirar dinheiro do bolso e diz que ficaria feliz com um ganho modesto.',
+      texto: 'Tem R$ 400 mil em VALE3, de um patrimônio de R$ 900 mil. Não quer vender agora, mas perdeu o sono depois do tombo da bolsa em 26 de outubro. Não quer tirar dinheiro do bolso e diz que ficaria feliz com um ganho modesto.',
       opcoes: [
         'Piso definido, sem desembolso, e ela já disse que aceita teto. A concentração de 44% continua sendo assunto: o collar compra tempo, não resolve.',
         'O teto é melhor, mas a proteção some numa queda grande, que é exatamente o medo dela.',
